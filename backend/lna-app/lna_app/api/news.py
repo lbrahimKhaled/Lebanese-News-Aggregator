@@ -1,7 +1,7 @@
 # news.py
 
+
 from fastapi import APIRouter, FastAPI
-from datetime import datetime
 
 from lna_app.schema.schema import (
     AggregatedStoryCreate,
@@ -11,11 +11,12 @@ from lna_app.schema.schema import (
     SourceCreate,
     SourceListResponse,
     StoryFilterRequest,
+    TimeBasedClusteringRequest,
     UserCreate,
     UserListResponse,
-    TimeBasedClusteringRequest,
 )
 from lna_app.services.news_service import (
+    cluster_articles_into_stories_by_date,
     create_aggregated_story,
     create_article,
     create_source,
@@ -24,7 +25,6 @@ from lna_app.services.news_service import (
     get_enriched_stories,
     get_sources_paginated,
     get_users_paginated,
-    cluster_articles_into_stories_by_date,
 )
 
 app = FastAPI()

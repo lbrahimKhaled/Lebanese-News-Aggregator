@@ -14,6 +14,8 @@ import Button from '@mui/material/Button';
 import GoogleIcon from '@mui/icons-material/Google';
 import Snackbar from '@mui/material/Snackbar';
 import Alert from '@mui/material/Alert';
+import Avatar from '@mui/material/Avatar';
+import PersonOutline from '@mui/icons-material/PersonOutline';
 import { useGoogleLogin } from '@react-oauth/google';
 import { useNavigate } from 'react-router-dom';
 
@@ -108,9 +110,8 @@ export default function SearchAppBar({ language, setLanguage }: SearchAppBarProp
     }
   });
 
-  const handleLogout = () => {
-    localStorage.removeItem('authToken');
-    navigate('/');
+  const handleProfile = () => {
+    navigate('/profile');
   };
 
   const handleRefresh = () => {
@@ -145,13 +146,26 @@ export default function SearchAppBar({ language, setLanguage }: SearchAppBarProp
                 {isRTL ? 'تسجيل الدخول' : 'Login'}
               </Button>
             ) : (
-              <Button
-                variant="outlined"
-                sx={{ color: 'black', borderColor: 'black' }}
-                onClick={handleLogout}
+              <Avatar
+                onClick={handleProfile}
+                sx={{
+                  width: 36,
+                  height: 36,
+                  bgcolor: 'transparent',
+                  backgroundImage: 'linear-gradient(45deg,rgb(124, 188, 241) 100%,rgb(8, 57, 120) 50%,rgb(209, 190, 246) 100%)',
+                  transition: 'transform 0.2s ease-in-out',
+                  '&:hover': {
+                    transform: 'scale(1.1)'
+                  },
+                  cursor: 'pointer',
+                  '& .MuiSvgIcon-root': {
+                    color: 'white',
+                    fontSize: '1.25rem'
+                  }
+                }}
               >
-                {isRTL ? 'تسجيل الخروج' : 'Logout'}
-              </Button>
+                <PersonOutline />
+              </Avatar>
             )}
 
             <Menu

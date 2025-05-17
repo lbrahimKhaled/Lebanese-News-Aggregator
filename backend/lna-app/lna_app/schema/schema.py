@@ -191,7 +191,8 @@ class AggregatedStoryCreate(BaseModel):
         ...,description="The aggregator which lead to this aggregated story"
     )
     aggregation_key: str = Field(
-        ...,description="The key of the aggregation, for time based it will be the hour, for topic based it will be the topic"  
+        ...,description="The key of the aggregation, for time based it will be the hour,"
+        "for topic based it will be the topic"
     )
 
 class TimeBasedClusteringRequest(BaseModel):

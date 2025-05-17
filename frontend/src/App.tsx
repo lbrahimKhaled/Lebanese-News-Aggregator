@@ -5,6 +5,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import SearchAppBar from './components/Appbar';
 import NewsStack from './components/NewsStack';
 import AuthCallback from './components/AuthCallback';
+import ProfilePage from './components/profile';
 
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
             } />
 
             <Route path="/auth/callback" element={<AuthCallback />} />
+             <Route path="/profile" element={<ProfilePage />} />
           </Routes>
         </Box>
       </Router>
