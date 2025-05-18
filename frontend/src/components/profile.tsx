@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { jwtDecode } from 'jwt-decode';
 import {
   Box,
   Typography,
@@ -34,10 +33,6 @@ interface User {
 interface Source {
   uuid: string;
   name: string;
-}
-
-interface TokenPayload {
-  sub: string;
 }
 
 export default function ProfilePage() {

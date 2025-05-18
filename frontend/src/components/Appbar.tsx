@@ -10,14 +10,13 @@ import SearchIcon from '@mui/icons-material/Search';
 import LanguageIcon from '@mui/icons-material/Language';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import Button from '@mui/material/Button';
-import GoogleIcon from '@mui/icons-material/Google';
 import Snackbar from '@mui/material/Snackbar';
 import Alert from '@mui/material/Alert';
 import Avatar from '@mui/material/Avatar';
-import PersonOutline from '@mui/icons-material/PersonOutline';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import { useGoogleLogin } from '@react-oauth/google';
 import { useNavigate } from 'react-router-dom';
+import Tooltip from '@mui/material/Tooltip';
 
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -62,6 +61,7 @@ export default function SearchAppBar({ language, setLanguage }: SearchAppBarProp
   const [openError, setOpenError] = React.useState(false);
   const isRTL = language === 'ar';
   const navigate = useNavigate();
+  const isLoggedIn = Boolean(localStorage.getItem('authToken'));
 
   const handleCloseError = () => setOpenError(false);
 
@@ -110,12 +110,16 @@ export default function SearchAppBar({ language, setLanguage }: SearchAppBarProp
     }
   });
 
-  const handleProfile = () => {
-    navigate('/profile');
+  const handleAccountAction = () => {
+    if (isLoggedIn) {
+      navigate('/profile');
+    } else {
+      handleGoogleLogin();
+    }
   };
 
   const handleRefresh = () => {
-    navigate(0);
+    navigate('/');
   };
 
   return (
@@ -126,7 +130,33 @@ export default function SearchAppBar({ language, setLanguage }: SearchAppBarProp
         direction: isRTL ? 'rtl' : 'ltr'
       }}>
         <Toolbar sx={{ justifyContent: 'space-between' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+            <Tooltip title={isLoggedIn ? (isRTL ? 'الملف الشخصي' : 'Profile') : (isRTL ? 'تسجيل الدخول' : 'Login')}>
+              <Avatar
+                onClick={handleAccountAction}
+                sx={{
+                  width: 36,
+                  height: 36,
+                  bgcolor: isLoggedIn ? 'transparent' : '#f5f5f5',
+                  backgroundImage: isLoggedIn ?
+                    'linear-gradient(45deg,rgb(124, 188, 241) 100%,rgb(8, 57, 120) 50%,rgb(209, 190, 246) 100%)' : 'none',
+                  border: isLoggedIn ? 'none' : '1px solid #e0e0e0',
+                  transition: 'transform 0.2s ease-in-out, background-color 0.2s ease-in-out',
+                  '&:hover': {
+                    transform: 'scale(1.1)',
+                    bgcolor: isLoggedIn ? 'transparent' : '#e8e8e8'
+                  },
+                  cursor: 'pointer',
+                  '& .MuiSvgIcon-root': {
+                    color: isLoggedIn ? 'white' : '#757575',
+                    fontSize: '1.25rem'
+                  }
+                }}
+              >
+                <PersonOutlineIcon />
+              </Avatar>
+            </Tooltip>
+
             <IconButton
               edge="start"
               color="inherit"
@@ -136,37 +166,6 @@ export default function SearchAppBar({ language, setLanguage }: SearchAppBarProp
             >
               <LanguageIcon />
             </IconButton>
-            {!localStorage.getItem('authToken') ? (
-              <Button
-                variant="outlined"
-                startIcon={<GoogleIcon />}
-                sx={{ color: '#4285F4', borderColor: '#4285F4', '&:hover': { borderColor: '#357ABD' } }}
-                onClick={() => handleGoogleLogin()}
-              >
-                {isRTL ? 'تسجيل الدخول' : 'Login'}
-              </Button>
-            ) : (
-              <Avatar
-                onClick={handleProfile}
-                sx={{
-                  width: 36,
-                  height: 36,
-                  bgcolor: 'transparent',
-                  backgroundImage: 'linear-gradient(45deg,rgb(124, 188, 241) 100%,rgb(8, 57, 120) 50%,rgb(209, 190, 246) 100%)',
-                  transition: 'transform 0.2s ease-in-out',
-                  '&:hover': {
-                    transform: 'scale(1.1)'
-                  },
-                  cursor: 'pointer',
-                  '& .MuiSvgIcon-root': {
-                    color: 'white',
-                    fontSize: '1.25rem'
-                  }
-                }}
-              >
-                <PersonOutline />
-              </Avatar>
-            )}
 
             <Menu
               anchorEl={anchorEl}

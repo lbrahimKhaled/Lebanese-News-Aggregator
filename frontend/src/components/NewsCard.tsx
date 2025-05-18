@@ -137,27 +137,21 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
         my: 2,
         boxShadow: 3,
         display: 'flex',
-        flexDirection: isRTL ? 'row-reverse' : 'row',
+        flexDirection: 'column',
         alignSelf: 'center',
         margin: 'auto',
         direction: isRTL ? 'rtl' : 'ltr',
-        gap: 3,
+        gap: 2,
         p: 1,
-        flexWrap: isMobile ? 'wrap' : 'nowrap',
       }}
     >
       {/* Image Section */}
       <Box
         sx={{
-          flex: '0 0 30%',
-          maxWidth: '30%',
-          height: isMobile ? 150 : 300,
+          width: '100%',
+          height: isMobile ? 200 : 400,
           overflow: 'hidden',
-          order: isRTL ? 2 : 0,
-          marginRight: isRTL ? 0 : 2,
-          marginLeft: isRTL ? 2 : 0,
           flexShrink: 0,
-          minWidth: isMobile ? '40%' : 'auto',
         }}
       >
         <CardMedia

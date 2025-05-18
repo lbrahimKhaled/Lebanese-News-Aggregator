@@ -1,5 +1,6 @@
 // src/components/NewsStack.tsx
 import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
 import NewsCard from './NewsCard';
 import { fetchNews } from "../services/newsService";
 import { useEffect, useRef, useState } from 'react';
@@ -86,8 +87,13 @@ export default function NewsStack({ language }: NewsStackProps) {
     };
   }, [observerRef.current, loading, hasMore, isFiltered, currentSources]);
 
-  if (!news.length && loading) return <p>Loading news...</p>;
-  if (!news.length && !loading) return <p>No news available</p>;
+  if (!news.length && loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%', mt: 4 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <Box
@@ -98,8 +104,10 @@ export default function NewsStack({ language }: NewsStackProps) {
         justifyContent: 'center',
         width: '90vw',
         maxWidth: '100%',
-        padding: 3,
+        padding: { xs: 1, sm: 2, md: 3 },
         direction: language === 'ar' ? 'rtl' : 'ltr',
+        margin: '0 auto',
+        boxSizing: 'border-box',
       }}
     >
       <Filter
@@ -123,8 +131,22 @@ export default function NewsStack({ language }: NewsStackProps) {
       ))}
 
       <div ref={observerRef} style={{ height: '1px' }} />
-      {loading && <p>Loading more stories...</p>}
-      {!hasMore && <p>No more stories available.</p>}
+
+      {loading && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%', my: 2 }}>
+          <CircularProgress size={30} />
+        </Box>
+      )}
+
+      {!hasMore && !loading && (
+        <Box sx={{
+          width: '100%',
+          textAlign: 'center',
+          direction: language === 'ar' ? 'rtl' : 'ltr'
+        }}>
+          <p>{language === 'ar' ? 'لا توجد المزيد من الأخبار' : 'No more stories available.'}</p>
+        </Box>
+      )}
     </Box>
   );
 }

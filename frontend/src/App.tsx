@@ -29,7 +29,7 @@ export default function App() {
             } />
 
             <Route path="/auth/callback" element={<AuthCallback />} />
-             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile" element={<ProfilePage />} />
           </Routes>
         </Box>
       </Router>
