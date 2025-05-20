@@ -105,7 +105,10 @@ class Article(TimeStampedModel):
         default="unknown_please_fill",
         description="The crawler which generated this article",
     )
-
+    image_url : str = Field(
+        default="",
+        description="Link associated with the article, extratced and set alongside the other fields of the article.",
+    )
     class Config:
         arbitrary_types_allowed = True
 
@@ -132,8 +135,12 @@ class AggregatedStory(TimeStampedModel):
         description="The key of the aggregation, for time based it will be the hour, "
         "for topic based it will be the topic",
     )
+    image_url : str = Field(
+        default="",
+        description="Link associated with the aggregated story, extratced and set alongside the other fields of the article.",
+    )
     source_ids: list[UUIDstr] = Field(default_factory=list)
-
+    
     class Config:
         arbitrary_types_allowed = True
 
