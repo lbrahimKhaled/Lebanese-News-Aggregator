@@ -16,7 +16,7 @@ export interface Article {
 export interface Story {
   title: string;
   summary: string;
-  language: 'ar' | 'en';
+  language: "ar" | "en";
   imageUrl?: string;
   publish_date: string;
   articles: Article[];
@@ -36,6 +36,7 @@ export interface FetchNewsParams {
  */
 export interface FilterNewsParams extends FetchNewsParams {
   sourceNames: string[];
+  searchQuery?: string; // New UI BAHAA
 }
 
 /**

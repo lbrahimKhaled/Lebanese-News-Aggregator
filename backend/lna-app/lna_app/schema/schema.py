@@ -224,6 +224,10 @@ class StoryFilterRequest(BaseModel):
         default_factory=list,
         description="We will return stories where all source ids are present",
     )
+    search_query: Optional[str] = Field(
+        default="",
+        description="Search term to look for in story title or summary",
+    )
 
 
 # --- New Enriched Response Models ---

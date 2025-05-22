@@ -47,6 +47,7 @@ async def get_stories(filter_req: StoryFilterRequest) -> EnrichedStoryListRespon
         offset=filter_req.offset,
         page_size=filter_req.page_size,
         source_ids=filter_req.source_ids,
+        search_query=filter_req.search_query,
     )
     return EnrichedStoryListResponse(enriched_stories=result)
 

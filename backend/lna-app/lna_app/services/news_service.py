@@ -121,6 +121,7 @@ async def get_enriched_stories(
     offset: int = 0,
     page_size: int = 10,
     source_ids: Optional[list[UUIDstr]] = None,
+    search_query: Optional[str] = "",
 ) -> list[EnrichedStory]:
     """
     returns paginated stories sorted by most recent with:
@@ -133,6 +134,16 @@ async def get_enriched_stories(
     if source_ids:  # only add the $all clause when list is non‐empty
         query["source_ids"] = {"$all": source_ids}
 
+    keywords = search_query.lower().split()
+    
+    if search_query:
+        # Search in title or summary fields, case-insensitive regex
+        query["$and"] = [
+            {"$or": [
+                {"title": {"$regex": keyword, "$options": "i"}},
+                {"summary": {"$regex": keyword, "$options": "i"}}
+            ]} for keyword in keywords
+]
     matching_stories = (
         await DbAggregatedStory.find(query)
         .sort(
