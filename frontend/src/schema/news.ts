@@ -36,6 +36,7 @@ export interface FetchNewsParams {
  */
 export interface FilterNewsParams extends FetchNewsParams {
   sourceNames: string[];
+  labels?: string[]
   searchQuery?: string; // New UI BAHAA
 }
 

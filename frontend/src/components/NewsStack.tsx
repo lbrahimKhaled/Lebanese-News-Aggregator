@@ -1,111 +1,155 @@
 // src/components/NewsStack.tsx
-import Box from "@mui/material/Box";
-import CircularProgress from "@mui/material/CircularProgress";
-import NewsCard from "./NewsCard";
-import { fetchNews } from "../services/newsService";
-import { useEffect, useRef, useState } from "react";
-import Filter from "./Filter";
-
-interface NewsStackProps {
-  language: "en" | "ar";
-  searchQuery: string; // New UI BAHAA
-}
+import { useEffect, useRef, useState } from 'react';
+import { Box, CircularProgress } from '@mui/material';
+import NewsCard from './NewsCard';
+import FilterSidebar from './FilterSidebar';
+import { fetchNews } from '../services/newsService';
+import { Mode, NewsStackProps } from '../types/types';
 
 export default function NewsStack({ language, searchQuery }: NewsStackProps) {
-  const [news, setNews] = useState<any[]>([]);
-  const [offset, setOffset] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
-  const [isFiltered, setIsFiltered] = useState(false);
-  const [currentSources, setCurrentSources] = useState<string[]>([]); // ← array of selected
+  const [news, setNews]                       = useState<any[]>([]);
+  const [offset, setOffset]                   = useState(0);
+  const [loading, setLoading]                 = useState(false);
+  const [hasMore, setHasMore]                 = useState(true);
 
-  const pageSize = 10;
-  const startTime = new Date().toISOString();
+  // Applied filters
+  const [appliedSources,    setAppliedSources]    = useState<string[]>([]);
+  const [appliedSourceMode, setAppliedSourceMode] = useState<Mode>('contains_any');
+  const [appliedTopics,     setAppliedTopics]     = useState<string[]>([]);
+  const [appliedTopicMode,  setAppliedTopicMode]  = useState<Mode>('contains_any');
+
+  // Draft filters
+  const [draftSources,    setDraftSources]    = useState<string[]>([]);
+  const [draftSourceMode, setDraftSourceMode] = useState<Mode>('contains_any');
+  const [draftTopics,     setDraftTopics]     = useState<string[]>([]);
+  const [draftTopicMode,  setDraftTopicMode]  = useState<Mode>('contains_any');
+
+  const pageSize    = 10;
+  const startTime   = new Date().toISOString();
   const observerRef = useRef<HTMLDivElement | null>(null);
-  const didInitialFetch = useRef(false);
+  const didInit     = useRef(false);
 
   const loadNews = async (
-    sources: string[], // ← now array
+    sources: string[],
+    sourceMode: Mode,
+    topics: string[],
+    topicMode: Mode,
     offsetOverride?: number,
-    query?: string // New UI BAHAA
+    query?: string
   ) => {
     setLoading(true);
     const currentOffset = offsetOverride ?? offset;
-    const filteredNews = await fetchNews({
-      sourceNames: sources,
+    const fetched = await fetchNews({
+      sourceIds:    sources,
+      sourceMode,
+      labelStrings: topics,
+      labelMode:    topicMode,
       startTime,
-      offset: currentOffset,
+      offset:       currentOffset,
       pageSize,
-      searchQuery: query || "", // New UI BAHAA
+      searchQuery:  query || '',
     });
 
-    if (currentOffset === 0) {
-      setNews(filteredNews);
+    if (offsetOverride === 0) {
+      setNews(fetched);
     } else {
-      setNews((prev) => [...prev, ...filteredNews]);
+      setNews(prev => [...prev, ...fetched]);
     }
 
-    setHasMore(filteredNews.length >= pageSize);
-    setOffset(currentOffset + filteredNews.length);
-    setCurrentSources(sources);
-    setIsFiltered(sources.length > 0);
+    setHasMore(fetched.length >= pageSize);
+    setOffset(currentOffset + fetched.length);
     setLoading(false);
   };
 
-  const clearFilter = async () => {
-    setCurrentSources([]);
-    setIsFiltered(false);
-    setNews([]);
-    setOffset(0);
-    setHasMore(true);
-    setLoading(true);
-
-    const freshNews = await fetchNews({
-      startTime: startTime,
-      offset: 0,
-      pageSize: pageSize,
-      sourceNames: [],
-      searchQuery,
-    }); // New UI BAHAA
-    setNews(freshNews);
-    setOffset(pageSize);
-    setLoading(false);
-  };
-
+  // 1) Initial load on mount (includes initial searchQuery)
   useEffect(() => {
-    if (!didInitialFetch.current && !isFiltered) {
-      loadNews([], 0, searchQuery); // New UI BAHAA
-      didInitialFetch.current = true;
+    if (!didInit.current) {
+      loadNews([], 'contains_any', [], 'contains_any', 0, searchQuery);
+      didInit.current = true;
     }
-  }, [isFiltered]);
+  }, []);
 
+  // 2) Re-load whenever the searchQuery changes
   useEffect(() => {
-    const observer = new IntersectionObserver(
+    if (didInit.current) {
+      setOffset(0);
+      loadNews(
+        appliedSources,
+        appliedSourceMode,
+        appliedTopics,
+        appliedTopicMode,
+        0,
+        searchQuery
+      );
+    }
+  }, [searchQuery]);
+
+  // infinite-scroll, now watching searchQuery too
+  useEffect(() => {
+    const obs = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && hasMore && !loading) {
-          loadNews(currentSources);
+          loadNews(
+            appliedSources,
+            appliedSourceMode,
+            appliedTopics,
+            appliedTopicMode,
+            undefined,
+            searchQuery
+          );
         }
       },
       { threshold: 1.0 }
     );
-    const target = observerRef.current;
-    if (target) observer.observe(target);
+    if (observerRef.current) obs.observe(observerRef.current);
     return () => {
-      if (target) observer.unobserve(target);
+      if (observerRef.current) obs.unobserve(observerRef.current);
     };
-  }, [observerRef.current, loading, hasMore, isFiltered, currentSources]);
+  }, [
+    appliedSources,
+    appliedSourceMode,
+    appliedTopics,
+    appliedTopicMode,
+    hasMore,
+    loading,
+    searchQuery,
+  ]);
 
-  useEffect(() => {
-    loadNews(currentSources, 0, searchQuery);
-  }, [searchQuery]);
-  // New UI BAHAA
-  if (!news.length && loading) return <p>Loading news...</p>;
-  if (!news.length && !loading) return <p>No news available</p>;
+  const handleApply = async () => {
+    setLoading(true);
+    await loadNews(
+      draftSources,
+      draftSourceMode,
+      draftTopics,
+      draftTopicMode,
+      0,
+      searchQuery
+    );
+    setAppliedSources(draftSources);
+    setAppliedSourceMode(draftSourceMode);
+    setAppliedTopics(draftTopics);
+    setAppliedTopicMode(draftTopicMode);
+    setLoading(false);
+  };
+
+  const handleClearAll = async () => {
+    setDraftSources([]);
+    setDraftSourceMode('contains_any');
+    setDraftTopics([]);
+    setDraftTopicMode('contains_any');
+
+    setAppliedSources([]);
+    setAppliedSourceMode('contains_any');
+    setAppliedTopics([]);
+    setAppliedTopicMode('contains_any');
+
+    setOffset(0);
+    await loadNews([], 'contains_any', [], 'contains_any', 0, searchQuery);
+  };
+
   if (!news.length && loading) {
     return (
-      <Box
-        sx={{ display: "flex", justifyContent: "center", width: "100%", mt: 4 }}
-      >
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
         <CircularProgress />
       </Box>
     );
@@ -114,66 +158,55 @@ export default function NewsStack({ language, searchQuery }: NewsStackProps) {
   return (
     <Box
       sx={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        width: "90vw",
-        maxWidth: "100%",
-        padding: { xs: 1, sm: 2, md: 3 },
-        direction: language === "ar" ? "rtl" : "ltr",
-        margin: "0 auto",
-        boxSizing: "border-box",
+        display:       'flex',
+        flexDirection: 'column',
+        alignItems:    'center',
+        width:         '90vw',
+        maxWidth:      '100%',
+        p:             { xs: 1, sm: 2, md: 3 },
+        direction:     language === 'ar' ? 'rtl' : 'ltr',
+        mx:            'auto',
       }}
     >
-      <Filter
-        onFilter={(sources) => loadNews(sources, 0)}
-        onClear={clearFilter}
+      <FilterSidebar
+        draftSources       ={draftSources}
+        draftSourceMode    ={draftSourceMode}
+        draftTopics        ={draftTopics}
+        draftTopicMode     ={draftTopicMode}
+        setDraftSources    ={setDraftSources}
+        setDraftSourceMode ={setDraftSourceMode}
+        setDraftTopics     ={setDraftTopics}
+        setDraftTopicMode  ={setDraftTopicMode}
+        onClearAll         ={handleClearAll}
+        onApply            ={handleApply}
       />
 
-      {news.map((newsItem, idx) => (
+      {news.map((item, idx) => (
         <Box
           key={idx}
           sx={{
-            width: "100%",
+            width:    '100%',
             maxWidth: 1200,
-            mb: 4,
-            display: "flex",
-            justifyContent: "center",
+            mb:       4,
           }}
         >
-          <NewsCard newsItem={newsItem} language={language} />
+          <NewsCard newsItem={item} language={language} />
         </Box>
       ))}
 
-      <div ref={observerRef} style={{ height: "1px" }} />
+      <div ref={observerRef} style={{ height: 1 }} />
 
       {loading && (
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "center",
-            width: "100%",
-            my: 2,
-          }}
-        >
+        <Box sx={{ display: 'flex', justifyContent: 'center', my: 2 }}>
           <CircularProgress size={30} />
         </Box>
       )}
 
       {!hasMore && !loading && (
-        <Box
-          sx={{
-            width: "100%",
-            textAlign: "center",
-            direction: language === "ar" ? "rtl" : "ltr",
-          }}
-        >
-          <p>
-            {language === "ar"
-              ? "لا توجد المزيد من الأخبار"
-              : "No more stories available."}
-          </p>
+        <Box sx={{ textAlign: 'center', mt: 2 }}>
+          {language === 'ar'
+            ? 'لا توجد المزيد من الأخبار'
+            : 'No more stories available.'}
         </Box>
       )}
     </Box>

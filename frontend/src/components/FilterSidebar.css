@@ -1,0 +1,145 @@
+/* FilterSidebar.css */
+
+/* 1) Sidebar container */
+.fs-sidebar {
+  position: fixed;
+  top: 64px;                        /* start below your header */
+  left: 0;
+  height: calc(100vh - 64px);       /* fill the rest of the viewport */
+  width: 60px;                      /* collapsed width */
+  overflow: visible;                /* allow dropdown to overflow */
+  background: #1E1E2F;
+  color: white;
+  border-right: 1px solid #333;
+  transition: width 0.3s ease;
+  z-index: 2000;
+}
+
+/* 2) Expanded state */
+.fs-sidebar.open {
+  width: 300px;
+}
+
+/* 3) Handle (icon only) */
+.fs-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 12px;
+  width: 100%;
+  box-sizing: border-box;
+
+  /* round the right edge to match panel rounding */
+  border-top-right-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+/* 4) Panel content (initially hidden) */
+.fs-content {
+  margin-top: 0;                    
+  padding: 16px;
+  background: white;
+  color: #333;
+  height: calc(100% - 48px);        
+  box-sizing: border-box;
+
+  /* thick blue border + rounded corners */
+  border: 3px solid #1E1E2F !important;
+  border-radius: 16px;
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease 0.1s;
+  overflow: visible;                
+}
+.fs-sidebar.open .fs-content {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 5) Header inside white panel */
+.fs-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.fs-header-text {
+  color: #1E1E2F;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* 6) Mode selector spacing & sizing */
+.fs-mode-group {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* 7) Mode toggle styling (smaller, tighter) */
+.fs-mode-group .MuiToggleButton-root {
+  flex: 1;
+  padding: 4px 12px;
+  font-size: 0.875rem;
+  border: 1px solid #1E1E2F !important;
+  border-radius: 20px !important;
+  text-transform: none;
+  color: #1E1E2F;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.fs-mode-group .MuiToggleButton-root:hover {
+  background: rgba(30, 30, 47, 0.1);
+}
+.fs-mode-group .MuiToggleButton-root.Mui-selected {
+  background: #1E1E2F !important;
+  color: white;
+}
+
+/* 8) Prevent chip overflow in Autocomplete */
+.fs-content .MuiAutocomplete-inputRoot {
+  white-space: normal;
+}
+
+/* 9) Lift the Autocomplete popper above everything */
+.MuiAutocomplete-popper {
+  position: absolute !important;
+  z-index: 3000 !important;
+}
+
+/* 10) Autocomplete outline and label color */
+.fs-content .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline {
+  border-color: #1E1E2F !important;
+}
+.fs-content .MuiInputLabel-root {
+  color: #1E1E2F !important;
+}
+
+/* 11) Dropdown arrow in Autocomplete */
+.fs-content .MuiAutocomplete-popupIndicator svg {
+  color: #1E1E2F !important;
+}
+
+/* 12) “Apply” button now dark-blue fill */
+.fs-content .MuiButton-contained {
+  background-color: #1E1E2F !important;
+  color: white !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.fs-content .MuiButton-contained:hover {
+  background-color: #162036 !important;
+  transform: translateY(-2px);
+}
+
+/* 13) “Clear” button border/text also dark-blue */
+.fs-content .MuiButton-outlined {
+  border-color: #1E1E2F !important;
+  color: #1E1E2F !important;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.fs-content .MuiButton-outlined:hover {
+  background: rgba(30, 30, 47, 0.1) !important;
+  transform: translateY(-2px);
+}

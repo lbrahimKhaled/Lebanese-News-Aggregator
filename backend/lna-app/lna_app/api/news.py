@@ -2,7 +2,9 @@
 
 
 from fastapi import APIRouter, FastAPI
+from lna_db.models.news import AggregatedStory as DbAggregatedStory
 
+from lna_app.latency_utils import timeit
 from lna_app.schema.schema import (
     AggregatedStoryCreate,
     ArticleCreate,
@@ -39,14 +41,20 @@ async def get_stories(filter_req: StoryFilterRequest) -> EnrichedStoryListRespon
     - **start_time:** Return stories published after this timestamp.
     - **offset:** Skip this many filtered stories.
     - **page_size:** Return exactly this many filtered stories (after filtering).
-    - **sourceNames:** A list of source names to filter stories.
-      If empty, stories are returned without additional filtering.
+    - **sources_filter** (`filter_req.sources_filter`): optional `StringFilter` 
+        controllingsource-based filtering:
+        - `filtering_type` (`contains_any` / `contains_all` / `contains_none`)
+        - `strings`: list of source UUIDs
+      If `None` or empty, no source-based filtering is applied.
+    - **labels_filter** (`filter_req.labels_filter`): optional `StringFilter` controlling
+        label-based filtering in the same way.
     """
     result = await get_enriched_stories(
         cutoff_date=filter_req.cuttof_date,
         offset=filter_req.offset,
         page_size=filter_req.page_size,
-        source_ids=filter_req.source_ids,
+        sources_filter=filter_req.sources_filter,
+        labels_filter=filter_req.labels_filter,
         search_query=filter_req.search_query,
     )
     return EnrichedStoryListResponse(enriched_stories=result)
@@ -106,5 +114,16 @@ async def cluster_articles_by_time(
 ) -> None:
     """Group the articles of the last day and put them as a story"""
     await cluster_articles_into_stories_by_date(time_based_clustering_request)
+
+@router.get("/labels", response_model=list[str])
+@timeit
+async def get_available_labels() -> list[str]:
+    """
+    Get all unique labels from stories.
+    """
+    # directly ask Mongo for all distinct entries in the "labels" array
+    distinct_labels: list[str] = await DbAggregatedStory.get_motor_collection() \
+        .distinct("labels")
+    return sorted(distinct_labels)
 
 app.include_router(router)

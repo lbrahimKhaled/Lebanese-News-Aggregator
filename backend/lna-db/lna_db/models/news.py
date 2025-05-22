@@ -140,7 +140,9 @@ class AggregatedStory(TimeStampedModel):
         description="Link associated with the aggregated story, extratced and set alongside the other fields of the article.",
     )
     source_ids: list[UUIDstr] = Field(default_factory=list)
-    
+    labels: list[str] = Field(default_factory=list, description="Labels associated with"
+    " the story")
+
     class Config:
         arbitrary_types_allowed = True
 

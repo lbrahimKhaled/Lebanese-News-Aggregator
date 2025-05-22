@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from enum import Enum
 from typing import Annotated, Any, Optional
 from uuid import uuid4
 
@@ -194,6 +195,9 @@ class AggregatedStoryCreate(BaseModel):
         ...,description="The key of the aggregation, for time based it will be the hour,"
         "for topic based it will be the topic"
     )
+    labels: list[str] = Field(
+        default_factory=list, description="List of labels associated with the story."
+    )
 
 class TimeBasedClusteringRequest(BaseModel):
     """
@@ -209,20 +213,46 @@ class TimeBasedClusteringRequest(BaseModel):
     duration: int = Field(..., gt=0, description="Clustering duration in hours (e.g., 6 means 6-hour windows)")
 
 
-# --- New Request Model for Stories Filtering ---
+# --- New FilteringType and StringFilter ---
+class FilteringType(str, Enum):
+    CONTAINS_ANY = "contains_any"
+    CONTAINS_NONE = "contains_none"
+    CONTAINS_ALL = "contains_all"
+
+
+class StringFilter(BaseModel):
+    filtering_type: FilteringType
+    strings: list[str]
+    search_query: Optional[str] = Field(
+        default="",
+        description="Search term to look for in story title or summary",
+    )
+
+
+# --- Updated Request Model for Stories Filtering ---
 class StoryFilterRequest(BaseModel):
+
     cuttof_date: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         description="this is the cutoff date. the api will return stories with "
         "publish date earlier than date.",
     )
+
     offset: int = Field(default=0, description="this is the offset for pagination")
-    page_size: int = Field(
-        default=0, description="this is the page_size for pagination"
+    page_size: int = Field(default=10, description="this is the page_size for" \
+    "pagination")
+
+    sources_filter: Optional[StringFilter] = Field(
+        None,
+        description="Filter for source names using the StringFilter model"
     )
-    source_ids: Optional[list[UUIDstr]] = Field(
-        default_factory=list,
-        description="We will return stories where all source ids are present",
+    labels_filter: Optional[StringFilter] = Field(
+        None,
+        description="Filter for story labels using the StringFilter model"
+    )
+    search_query: Optional[str] = Field(
+        default="",
+        description="Search term to look for in story title or summary",
     )
     search_query: Optional[str] = Field(
         default="",
@@ -252,6 +282,8 @@ class EnrichedStory(BaseModel):
     publish_date: datetime
     articles: list[EnrichedArticle]
     imageUrl: Optional[str] = None
+    labels: list[str]
+    source_ids: list[UUIDstr]
 
 
 class EnrichedStoryListResponse(BaseModel):

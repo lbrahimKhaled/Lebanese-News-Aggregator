@@ -1,6 +1,7 @@
 # services/news_service.py
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from typing import Any, Dict, Optional
+from uuid import UUID
 
 from beanie import SortDirection
 from beanie.operators import And
@@ -29,8 +30,10 @@ from lna_app.schema.schema import (
     ArticleCreate,
     EnrichedArticle,
     EnrichedStory,
+    FilteringType,
     Source,
     SourceCreate,
+    StringFilter,
     TimeBasedClusteringRequest,
     User,
     UserCreate,
@@ -111,16 +114,44 @@ async def create_aggregated_story(story_data: AggregatedStoryCreate) -> None:
         article_ids=story_data.article_ids,
         aggregation_key="",
         aggregator=story_data.aggregator,
+        labels=story_data.labels
     )
     await db_story.insert()
 
+def build_string_filter(
+    field: str,
+    string_filter: Optional[StringFilter],
+) -> dict[str, Any]:
+    if not string_filter or not string_filter.strings:
+        return {}
+
+    raw = string_filter.strings
+
+    if field == "source_ids":
+        try:
+            values = [UUID(s) for s in raw]
+        except ValueError as e:
+            raise ValueError(f"Invalid UUID in filter.{field}: {e}")
+    else:
+        values = raw  
+
+    match string_filter.filtering_type:
+        case FilteringType.CONTAINS_ANY:
+            return {field: {"$in": values}}
+        case FilteringType.CONTAINS_ALL:
+            return {field: {"$all": values}}
+        case FilteringType.CONTAINS_NONE:
+            return {field: {"$nin": values}}
+        case _:
+            return {}
 
 @timeit
 async def get_enriched_stories(
     cutoff_date: datetime,
     offset: int = 0,
     page_size: int = 10,
-    source_ids: Optional[list[UUIDstr]] = None,
+    sources_filter: Optional[StringFilter] = None,
+    labels_filter:  Optional[StringFilter] = None,
     search_query: Optional[str] = "",
 ) -> list[EnrichedStory]:
     """
@@ -128,14 +159,18 @@ async def get_enriched_stories(
       1. story.publish_date < cutoff_date
       2. if source_ids is provided, story.article_ids must contain at least one article
          whose Article.source_id is in source_ids
+      3. Filters stories based on labels, while maintaining preference on the behavior
+         of the label_filter_type and label_match_type.
     """
-
     query: dict[str, Any] = {"publish_date": {"$lt": cutoff_date}}
-    if source_ids:  # only add the $all clause when list is non‐empty
-        query["source_ids"] = {"$all": source_ids}
+
+    # Add source_ids filter if provided
+    query.update(build_string_filter("source_ids", sources_filter))
+    # Add labels filter if provided
+    query.update(build_string_filter("labels", labels_filter))
 
     keywords = search_query.lower().split()
-    
+
     if search_query:
         # Search in title or summary fields, case-insensitive regex
         query["$and"] = [
@@ -144,6 +179,7 @@ async def get_enriched_stories(
                 {"summary": {"$regex": keyword, "$options": "i"}}
             ]} for keyword in keywords
 ]
+
     matching_stories = (
         await DbAggregatedStory.find(query)
         .sort(
@@ -157,12 +193,10 @@ async def get_enriched_stories(
         .to_list()
     )
 
-    print(f"matching_stories_count: {len(matching_stories)}")
-
     # get all matching articles
     matching_article_ids: list[UUIDstr] = []
     for story in matching_stories:
-        matching_article_ids.extend([id for id in story.article_ids])
+        matching_article_ids.extend(story.article_ids)
     matching_article_ids = list(set(matching_article_ids))
     matching_articles = await DbArticle.find(
         {"uuid": {"$in": matching_article_ids}}
@@ -171,22 +205,18 @@ async def get_enriched_stories(
         article.uuid: article for article in matching_articles
     }
 
-    print(f"matching_articles_count: {len(matching_article_ids)}")
-
     # get all matching sources
     matching_source_ids = []
     for story in matching_stories:
-        matching_source_ids.extend([id for id in story.source_ids])
+        matching_source_ids.extend(story.source_ids)
     matching_source_ids = list(set(matching_source_ids))
     matching_sources = await DbSource.find(
         {"uuid": {"$in": matching_source_ids}}
     ).to_list()
     source_id_to_source: dict[UUIDstr, Source] = {
-        article.uuid: Source(uuid=article.uuid, name=article.name, url=article.url)
-        for article in matching_sources
+        src.uuid: Source(uuid=src.uuid, name=src.name, url=src.url)
+        for src in matching_sources
     }
-
-    print(f"matching_sources_count: {len(matching_source_ids)}")
 
     # enrich the stories
     enriched_stories: list[EnrichedStory] = []
@@ -195,7 +225,6 @@ async def get_enriched_stories(
         enriched_articles = []
         for article in articles:
             if article.source_id in source_id_to_source:
-                # only inlcude articles with sources in the story sources.
                 enriched_articles.append(
                     EnrichedArticle(
                         id=article.uuid,
@@ -209,9 +238,12 @@ async def get_enriched_stories(
                 id=story.uuid,
                 title=story.title,
                 summary=story.summary,
+                image_url=story.image_url,
                 language=story.language,
                 publish_date=story.publish_date,
                 articles=enriched_articles,
+                labels=story.labels,
+                source_ids=story.source_ids
             )
         )
 
