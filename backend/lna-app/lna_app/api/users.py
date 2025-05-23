@@ -67,7 +67,6 @@ async def update_user_preferences(request: Request) -> UserPreferences:
 
     from lna_app.schema.schema import UserPreferences as SchemaUserPreferences
 
-    # Convert the Beanie document to a dict and then to the Pydantic model
     return SchemaUserPreferences(
         source_ids=user.preferences.source_ids,
         language=user.preferences.language,

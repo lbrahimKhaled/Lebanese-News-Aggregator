@@ -245,12 +245,12 @@ async def get_enriched_stories(
                 id=story.uuid,
                 title=story.title,
                 summary=story.summary,
-                image_url=story.image_url,
                 language=story.language,
                 publish_date=story.publish_date,
                 articles=enriched_articles,
                 labels=story.labels,
                 source_ids=story.source_ids,
+                image_url=story.image_url,
             )
         )
 

@@ -106,9 +106,10 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
   const [expanded, setExpanded] = React.useState(false);
   const [showAllArticles, setShowAllArticles] = React.useState(false);
   const [visitedLinks, setVisitedLinks] = React.useState<Set<string>>(new Set());
+  const [imageError, setImageError] = React.useState(false);
   const isRTL = language === 'ar';
 
-  const imageUrl = newsItem.image_url ? ensureHttps(newsItem.image_url) : defaultImage;
+  const imageUrl = imageError ? defaultImage : (newsItem.image_url ? ensureHttps(newsItem.image_url) : defaultImage);
 
   const contentText = newsItem.summary || ''; // Prevent errors if `content` is undefined
   const contentPreview = contentText.split('\n')[0];
@@ -162,6 +163,7 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
           component="img"
           image={imageUrl}
           alt={newsItem.title || 'News Image'}
+          onError={() => setImageError(true)}
           sx={{
             height: '100%',
             width: '100%',

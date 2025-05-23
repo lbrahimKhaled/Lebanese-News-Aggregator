@@ -93,6 +93,16 @@ class TimeBasedAggregator(AbstractAggregator):
             )
             story.source_ids = list(set(story.source_ids))
 
+            # Set image_url to the last article's url
+            if story.article_ids:
+                for article_id in article_ids:
+                    if article_id_to_article[article_id].image_url:
+                        story.image_url = article_id_to_article[article_id].image_url
+                        break
+                logging.info(
+                    f"for story with id {story.id} setting image_url {story.image_url}"
+                )
+
             # generate summary
             previous_summary = story.summary
             new_articles_content = ""
