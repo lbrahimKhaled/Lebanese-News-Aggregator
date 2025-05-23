@@ -17,7 +17,7 @@ export interface Story {
   title: string;
   summary: string;
   language: "ar" | "en";
-  imageUrl?: string;
+  image_url?: string;
   publish_date: string;
   articles: Article[];
 }

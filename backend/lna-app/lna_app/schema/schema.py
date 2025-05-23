@@ -157,7 +157,6 @@ class UserCreate(BaseModel):
     preferences: dict[str, Any] = {}
 
 
-
 class SourceCreate(BaseModel):
     uuid: UUIDstr = Field(
         default_factory=uuid4, description="Unique identifier for the source (UUID)."
@@ -189,15 +188,17 @@ class AggregatedStoryCreate(BaseModel):
     publish_date: datetime
     article_ids: list[UUIDstr]
     aggregator: str = Field(
-        ...,description="The aggregator which lead to this aggregated story"
+        ..., description="The aggregator which lead to this aggregated story"
     )
     aggregation_key: str = Field(
-        ...,description="The key of the aggregation, for time based it will be the hour,"
-        "for topic based it will be the topic"
+        ...,
+        description="The key of the aggregation, for time based it will be the hour,"
+        "for topic based it will be the topic",
     )
     labels: list[str] = Field(
         default_factory=list, description="List of labels associated with the story."
     )
+
 
 class TimeBasedClusteringRequest(BaseModel):
     """
@@ -208,9 +209,18 @@ class TimeBasedClusteringRequest(BaseModel):
         end_time: The ending datetime after which clustering should stop.
         duration: Time window size in hours to group articles together.
     """
-    start_time: datetime = Field(..., description="Start time in ISO format (e.g., 2023-10-01T12:00:00)")
-    end_time: datetime = Field(..., description="End time in ISO format (e.g., 2023-10-01T18:00:00)")
-    duration: int = Field(..., gt=0, description="Clustering duration in hours (e.g., 6 means 6-hour windows)")
+
+    start_time: datetime = Field(
+        ..., description="Start time in ISO format (e.g., 2023-10-01T12:00:00)"
+    )
+    end_time: datetime = Field(
+        ..., description="End time in ISO format (e.g., 2023-10-01T18:00:00)"
+    )
+    duration: int = Field(
+        ...,
+        gt=0,
+        description="Clustering duration in hours (e.g., 6 means 6-hour windows)",
+    )
 
 
 # --- New FilteringType and StringFilter ---
@@ -231,7 +241,6 @@ class StringFilter(BaseModel):
 
 # --- Updated Request Model for Stories Filtering ---
 class StoryFilterRequest(BaseModel):
-
     cuttof_date: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         description="this is the cutoff date. the api will return stories with "
@@ -239,16 +248,15 @@ class StoryFilterRequest(BaseModel):
     )
 
     offset: int = Field(default=0, description="this is the offset for pagination")
-    page_size: int = Field(default=10, description="this is the page_size for" \
-    "pagination")
+    page_size: int = Field(
+        default=10, description="this is the page_size forpagination"
+    )
 
     sources_filter: Optional[StringFilter] = Field(
-        None,
-        description="Filter for source names using the StringFilter model"
+        None, description="Filter for source names using the StringFilter model"
     )
     labels_filter: Optional[StringFilter] = Field(
-        None,
-        description="Filter for story labels using the StringFilter model"
+        None, description="Filter for story labels using the StringFilter model"
     )
     search_query: Optional[str] = Field(
         default="",
@@ -281,7 +289,7 @@ class EnrichedStory(BaseModel):
     language: str
     publish_date: datetime
     articles: list[EnrichedArticle]
-    imageUrl: Optional[str] = None
+    image_url: Optional[str] = None
     labels: list[str]
     source_ids: list[UUIDstr]
 

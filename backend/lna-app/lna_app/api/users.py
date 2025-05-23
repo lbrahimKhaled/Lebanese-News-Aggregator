@@ -9,6 +9,8 @@ from lna_db.models.news import User
 from lna_app.schema.schema import UserPreferences
 
 router = APIRouter()
+
+
 async def get_user_from_request(request: Request) -> User:
     auth = request.headers.get("Authorization")
     if not auth or not auth.startswith("Bearer "):
@@ -16,7 +18,7 @@ async def get_user_from_request(request: Request) -> User:
 
     token = auth.removeprefix("Bearer ").strip()
     try:
-        payload = jwt.decode(token, os.getenv("SECRET_KEY"), algorithms=["HS256"])
+        payload = jwt.decode(token, os.getenv("SECRET_KEY", ""), algorithms=["HS256"])
         google_id = payload["sub"]
     except Exception:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
@@ -31,9 +33,9 @@ async def get_user_from_request(request: Request) -> User:
 async def get_current_user_from_token(request: Request) -> User:
     return await get_user_from_request(request)
 
-@router.post("/update-preferences",response_model=UserPreferences)
-async def update_user_preferences(request: Request)-> UserPreferences:
 
+@router.post("/update-preferences", response_model=UserPreferences)
+async def update_user_preferences(request: Request) -> UserPreferences:
     user = await get_user_from_request(request)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
@@ -56,8 +58,6 @@ async def update_user_preferences(request: Request)-> UserPreferences:
     user.preferences.source_ids = valid_ids
 
     if language:
-
-
         try:
             user.preferences.language = Language(language)
         except ValueError:
@@ -65,5 +65,10 @@ async def update_user_preferences(request: Request)-> UserPreferences:
     assert isinstance(user, User)
     await user.save()
 
-    return user.preferences
+    from lna_app.schema.schema import UserPreferences as SchemaUserPreferences
 
+    # Convert the Beanie document to a dict and then to the Pydantic model
+    return SchemaUserPreferences(
+        source_ids=user.preferences.source_ids,
+        language=user.preferences.language,
+    )

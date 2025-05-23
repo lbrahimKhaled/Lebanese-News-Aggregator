@@ -7,6 +7,7 @@ from datetime import datetime
 
 import azure.functions as func
 import beanie
+import bs4
 import feedparser
 
 # Third-Party Library Imports
@@ -33,16 +34,24 @@ async def fetch_content(
             src.content_html_key[0], class_=src.content_html_key[1]
         )
         full_url = myArticle.image_url
-        if src.name == "aljadeed": #For aljadeed, handle as follows
+        if src.name == "aljadeed":  # For aljadeed, handle as follows
             container = soup.find("div", class_="article_details_image_container")  # noqa: E501
-            img_tag = container.find("img") if container else None
-            if img_tag and img_tag.get("src"):
-                relative_url = img_tag['src']
-                full_url = f"www.aljadeed.tv{relative_url}"
-        elif src.name == "almanar": #for almanar, do as follows
-            a_tag = soup.find('figure', class_='article-image').find('a')
-            full_url = a_tag['href']
-        myArticle.image_url = full_url
+            if container and isinstance(container, bs4.element.Tag):
+                img_tag = container.find("img")
+                if (
+                    img_tag
+                    and isinstance(img_tag, bs4.element.Tag)
+                    and img_tag.get("src")
+                ):
+                    relative_url = str(img_tag["src"])
+                    full_url = f"www.aljadeed.tv{relative_url}"
+        elif src.name == "almanar":  # for almanar, do as follows
+            figure = soup.find("figure", class_="article-image")
+            if figure and isinstance(figure, bs4.element.Tag):
+                a_tag = figure.find("a")
+                if a_tag and isinstance(a_tag, bs4.element.Tag) and a_tag.get("href"):
+                    full_url = str(a_tag["href"])
+        myArticle.image_url = str(full_url)
         if myArticle.title and len(myArticle.title) > 3:
             try:
                 lang_code = detect(myArticle.title)
@@ -155,7 +164,12 @@ async def fetch_articles(
         tasks = []
 
         for article in articles[:article_count]:
-            image_url = article["mainImage"].split("?")[0] #Get image url directly, no need to get from article as it is already provided  # noqa: E501
+            # Get image url directly, no need to get from article as it is already provided  # noqa: E501
+            image_url = (
+                article.get("mainImage", "").split("?")[0]
+                if article.get("mainImage")
+                else ""
+            )
             id = uuid.uuid4()
             url = article["websiteUrl"]
             dt = parser.parse(article["date"])

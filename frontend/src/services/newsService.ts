@@ -36,9 +36,9 @@ export const fetchNews = async ({
     offset,
     page_size: pageSize,
   };
-   if (searchQuery) {
-      payload.search_query = searchQuery; // New UI BAHAA
-    }
+  if (searchQuery) {
+    payload.search_query = searchQuery; // New UI BAHAA
+  }
 
   if (sourceIds.length) {
     payload.sources_filter = makeFilter(sourceIds, sourceMode);
@@ -48,9 +48,9 @@ export const fetchNews = async ({
   }
 
   const response = await fetch(url, {
-    method:  'POST',
+    method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify(payload),
+    body: JSON.stringify(payload),
   });
   if (!response.ok) throw new Error('Failed to fetch news');
 
@@ -63,7 +63,7 @@ export const fetchNews = async ({
   return data.enriched_stories.map((story: Story) => {
     const sources = (story.articles ?? []).map((a: Article) => ({
       name: a.source_name,
-      url:  a.source_url,
+      url: a.source_url,
     }));
     const uniqueSources = Array.from(
       new Map(sources.map(s => [s.name, s])).values()
@@ -73,7 +73,7 @@ export const fetchNews = async ({
       story.title,
       story.summary || 'No summary available',
       story.language,
-      story.imageUrl || defaultImage,
+      story.image_url || defaultImage,
       uniqueSources,
       urls,
       new Date(story.publish_date)

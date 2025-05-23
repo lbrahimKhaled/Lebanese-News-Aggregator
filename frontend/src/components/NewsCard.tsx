@@ -93,6 +93,13 @@ const formatDate = (date: Date | string | undefined, language: 'ar' | 'en'): str
   }
 };
 
+// Helper function to ensure URL has proper protocol
+const ensureHttps = (url: string): string => {
+  if (!url) return defaultImage;
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  return `https://${url}`;
+};
+
 export default function NewsCard({ newsItem, language }: NewsCardProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -101,10 +108,7 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
   const [visitedLinks, setVisitedLinks] = React.useState<Set<string>>(new Set());
   const isRTL = language === 'ar';
 
-  const imageUrl =
-    newsItem.imageUrl && typeof newsItem.imageUrl === 'string'
-      ? newsItem.imageUrl
-      : defaultImage;
+  const imageUrl = newsItem.image_url ? ensureHttps(newsItem.image_url) : defaultImage;
 
   const contentText = newsItem.summary || ''; // Prevent errors if `content` is undefined
   const contentPreview = contentText.split('\n')[0];

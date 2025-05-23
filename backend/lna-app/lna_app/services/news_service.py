@@ -1,6 +1,6 @@
 # services/news_service.py
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 from uuid import UUID
 
 from beanie import SortDirection
@@ -114,9 +114,10 @@ async def create_aggregated_story(story_data: AggregatedStoryCreate) -> None:
         article_ids=story_data.article_ids,
         aggregation_key="",
         aggregator=story_data.aggregator,
-        labels=story_data.labels
+        labels=story_data.labels,
     )
     await db_story.insert()
+
 
 def build_string_filter(
     field: str,
@@ -133,7 +134,7 @@ def build_string_filter(
         except ValueError as e:
             raise ValueError(f"Invalid UUID in filter.{field}: {e}")
     else:
-        values = raw  
+        values = raw
 
     match string_filter.filtering_type:
         case FilteringType.CONTAINS_ANY:
@@ -145,13 +146,14 @@ def build_string_filter(
         case _:
             return {}
 
+
 @timeit
 async def get_enriched_stories(
     cutoff_date: datetime,
     offset: int = 0,
     page_size: int = 10,
     sources_filter: Optional[StringFilter] = None,
-    labels_filter:  Optional[StringFilter] = None,
+    labels_filter: Optional[StringFilter] = None,
     search_query: Optional[str] = "",
 ) -> list[EnrichedStory]:
     """
@@ -169,16 +171,21 @@ async def get_enriched_stories(
     # Add labels filter if provided
     query.update(build_string_filter("labels", labels_filter))
 
-    keywords = search_query.lower().split()
+    keywords = []
+    if search_query:
+        keywords = search_query.lower().split()
 
     if search_query:
         # Search in title or summary fields, case-insensitive regex
         query["$and"] = [
-            {"$or": [
-                {"title": {"$regex": keyword, "$options": "i"}},
-                {"summary": {"$regex": keyword, "$options": "i"}}
-            ]} for keyword in keywords
-]
+            {
+                "$or": [
+                    {"title": {"$regex": keyword, "$options": "i"}},
+                    {"summary": {"$regex": keyword, "$options": "i"}},
+                ]
+            }
+            for keyword in keywords
+        ]
 
     matching_stories = (
         await DbAggregatedStory.find(query)
@@ -243,7 +250,7 @@ async def get_enriched_stories(
                 publish_date=story.publish_date,
                 articles=enriched_articles,
                 labels=story.labels,
-                source_ids=story.source_ids
+                source_ids=story.source_ids,
             )
         )
 
@@ -259,7 +266,8 @@ async def cluster_articles_into_stories_by_date(
         raise ValueError(f"Invalid time range provided. {range_begin=} >= {end_time=}")
     if range_begin > datetime.now(timezone.utc):
         raise ValueError(
-            f"Invalid time range provided. {range_begin=} > {datetime.now(timezone.utc)=}"
+            f"Invalid time range provided. {range_begin=} > "
+            f"{datetime.now(timezone.utc)=}"
         )
     duration = int(time_based_clustering_request.duration)
     while range_begin < end_time:
@@ -287,7 +295,9 @@ async def cluster_articles_into_stories_by_date(
             publish_date=datetime.now(),
             article_ids=ids,
             aggregator="Api_time_based_aggregator",
-            aggregation_key=f"News from {range_begin.isoformat()}, to {range_end.isoformat()}",
+            aggregation_key=(
+                f"News from {range_begin.isoformat()}, to {range_end.isoformat()}"
+            ),
         )
         range_begin += timedelta(hours=duration)
         await create_aggregated_story(story)
