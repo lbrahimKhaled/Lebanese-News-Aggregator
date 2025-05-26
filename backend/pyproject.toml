@@ -23,6 +23,7 @@ pyright = "^1.1.394"
 httpx = "^0.28.1"
 pyre-check = "^0.9.23"
 ipykernel = "^6.29.5"
+nbstripout = "^0.8.1"
 
 [build-system]
 requires = ["poetry-core"]
@@ -40,6 +41,7 @@ source_directories = [
     "lna-app/lna_app",
     "lna-db/lna_db",
     "lna-crawlers/lna_crawlers",
+    "lna-crawlers/lna_crawlers_new",
     "lna-aggregators/lna_aggregators",
     "function-app",
 ]

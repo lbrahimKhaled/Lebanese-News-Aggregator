@@ -49,3 +49,5 @@ htmlcov/
 
 venv/
 pyre.stderr
+
+evaluations/csv/
