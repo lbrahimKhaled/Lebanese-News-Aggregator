@@ -79,7 +79,15 @@ class RssCrawler(AbstractCrawler):
     async def get_artcile_tasks(self) -> list[Task[Article]]:
         resp = await self.client.get(self.feed_url)
         resp.raise_for_status()
-        feed = feedparser.parse(resp.text)
+        article_tasks = await self.get_article_tasks_from_response(
+            rss_response=resp.text
+        )
+        return article_tasks
+
+    async def get_article_tasks_from_response(
+        self, rss_response: str
+    ) -> list[Task[Article]]:
+        feed = feedparser.parse(rss_response)
         logging.info(
             f"feed parser fetched {len(feed.entries)} entries for url {self.feed_url}"
         )

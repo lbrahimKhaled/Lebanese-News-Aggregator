@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+<channel>
+<title>AlJadeed Tv</title>
+<description>
+آخر الأخبار من AlJadeedTV ، المحطة التلفزيونية الرائدة والموقع الإخباري في بيروت ، لبنان. التقارير الإخبارية اللبنانية اليومية والنشرات الإخبارية.
+</description>
+<language>ar-LB</language>
+<link>https://www.aljadeed.tv</link>
+<category>آخر الأخبار</category>
+<atom:link href="https://www.aljadeed.tv/Rss/latest-news" rel="self" type="application/rss+xml" />
+
+<item>
+<title>ماذا حصل بين أموريم وجارناتشو في تدريبات مانشستر يونايتد؟</title>
+<description>ليست العلاقة السيئة سرّاً بين أموريم وجارناتشو</description>
+<link>https://www.aljadeed.tv/sports/%d9%83%d8%b1%d8%a9-%d8%a7%d9%84%d9%82%d8%af%d9%85/533767/%d9%85%d8%a7%d8%b0%d8%a7-%d8%ad%d8%b5%d9%84-%d8%a8%d9%8a%d9%86-%d8%a3%d9%85%d9%88%d8%b1%d9%8a%d9%85-%d9%88%d8%ac%d8%a7%d8%b1%d9%86%d8%a7%d8%aa%d8%b4%d9%88-%d9%81%d9%8a-%d8%aa%d8%af%d8%b1%d9%8a%d8%a8%d8%a7%d8%aa-%d9%85%d8%a7%d9%86%d8%b4%d8%b3%d8%aa%d8%b1-%d9%8a%d9%88%d9%86%d8%a7%d9%8a%d8%aa%d8%af%d8%9f?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/sports/كرة-القدم/533767/ماذا-حصل-بين-أموريم-وجارناتشو-في-تدريبات-مانشستر-يونايتد؟?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:42:47 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Doc-T-533767-638840078154760842.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>الاتحاد الإيطالي فتح تحقيقاً مع نجم فيورنتينا</title>
+<description>فتح مكتب المدعي العام للاتحاد التحقيق لتوضيح ما حدث </description>
+<link>https://www.aljadeed.tv/sports/%d9%83%d8%b1%d8%a9-%d8%a7%d9%84%d9%82%d8%af%d9%85/533766/%d8%a7%d9%84%d8%a7%d8%aa%d8%ad%d8%a7%d8%af-%d8%a7%d9%84%d8%a5%d9%8a%d8%b7%d8%a7%d9%84%d9%8a-%d9%81%d8%aa%d8%ad-%d8%aa%d8%ad%d9%82%d9%8a%d9%82%d8%a7%d9%8b-%d9%85%d8%b9-%d9%86%d8%ac%d9%85-%d9%81%d9%8a%d9%88%d8%b1%d9%86%d8%aa%d9%8a%d9%86%d8%a7?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/sports/كرة-القدم/533766/الاتحاد-الإيطالي-فتح-تحقيقاً-مع-نجم-فيورنتينا?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:41:45 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Doc-T-533766-638840077564939835.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>نادٍ ألمانيّ يمدد عقود لاعباته الحوامل</title>
+<description>أندية أخرى سبقت هوفنهايم ولكن خارج ألمانيا</description>
+<link>https://www.aljadeed.tv/sports/%d9%83%d8%b1%d8%a9-%d8%a7%d9%84%d9%82%d8%af%d9%85/533765/%d9%86%d8%a7%d8%af%d9%8d-%d8%a3%d9%84%d9%85%d8%a7%d9%86%d9%8a%d9%91-%d9%8a%d9%85%d8%af%d8%af-%d8%b9%d9%82%d9%88%d8%af-%d9%84%d8%a7%d8%b9%d8%a8%d8%a7%d8%aa%d9%87-%d8%a7%d9%84%d8%ad%d9%88%d8%a7%d9%85%d9%84?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/sports/كرة-القدم/533765/نادٍ-ألمانيّ-يمدد-عقود-لاعباته-الحوامل?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:40:18 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Doc-T-533765-638840076864952334.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>ماذا تريد السفيرة الأميركية من زيارة النادي الأهلي؟</title>
+<description>تلقى النادي الأهلي رسالة من السفيرة الأميركية لدى العاصمة المصرية </description>
+<link>https://www.aljadeed.tv/sports/%d9%83%d8%b1%d8%a9-%d8%a7%d9%84%d9%82%d8%af%d9%85/533764/%d9%85%d8%a7%d8%b0%d8%a7-%d8%aa%d8%b1%d9%8a%d8%af-%d8%a7%d9%84%d8%b3%d9%81%d9%8a%d8%b1%d8%a9-%d8%a7%d9%84%d8%a3%d9%85%d9%8a%d8%b1%d9%83%d9%8a%d8%a9-%d9%85%d9%86-%d8%b2%d9%8a%d8%a7%d8%b1%d8%a9-%d8%a7%d9%84%d9%86%d8%a7%d8%af%d9%8a-%d8%a7%d9%84%d8%a3%d9%87%d9%84%d9%8a%d8%9f?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/sports/كرة-القدم/533764/ماذا-تريد-السفيرة-الأميركية-من-زيارة-النادي-الأهلي؟?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:38:22 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Doc-T-533764-638840076112398809.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>فيديو - والد لامين يامال يثير الجدل على شبكات التواصل الاجتماعي</title>
+<description>رسالة غامضة على شبكات التواصل الاجتماعي</description>
+<link>https://www.aljadeed.tv/sports/%d9%83%d8%b1%d8%a9-%d8%a7%d9%84%d9%82%d8%af%d9%85/533763/%d9%81%d9%8a%d8%af%d9%8a%d9%88-%d9%88%d8%a7%d9%84%d8%af-%d9%84%d8%a7%d9%85%d9%8a%d9%86-%d9%8a%d8%a7%d9%85%d8%a7%d9%84-%d9%8a%d8%ab%d9%8a%d8%b1-%d8%a7%d9%84%d8%ac%d8%af%d9%84-%d8%b9%d9%84%d9%89-%d8%b4%d8%a8%d9%83%d8%a7%d8%aa-%d8%a7%d9%84%d8%aa%d9%88%d8%a7%d8%b5%d9%84-%d8%a7%d9%84%d8%a7%d8%ac%d8%aa%d9%85%d8%a7%d8%b9%d9%8a?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/sports/كرة-القدم/533763/فيديو-والد-لامين-يامال-يثير-الجدل-على-شبكات-التواصل-الاجتماعي?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:36:39 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Doc-T-533763-638840074948317798.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>فيديو - مورينيو كان قلقاً من ثلاثية إنتر ميلان .. ولكن</title>
+<description>قبل أيام قليلة على نهائي دوري أبطال أوروبا</description>
+<link>https://www.aljadeed.tv/sports/%d9%83%d8%b1%d8%a9-%d8%a7%d9%84%d9%82%d8%af%d9%85/533762/%d9%81%d9%8a%d8%af%d9%8a%d9%88-%d9%85%d9%88%d8%b1%d9%8a%d9%86%d9%8a%d9%88-%d9%83%d8%a7%d9%86-%d9%82%d9%84%d9%82%d8%a7%d9%8b-%d9%85%d9%86-%d8%ab%d9%84%d8%a7%d8%ab%d9%8a%d8%a9-%d8%a5%d9%86%d8%aa%d8%b1-%d9%85%d9%8a%d9%84%d8%a7%d9%86-%d9%88%d9%84%d9%83%d9%86?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/sports/كرة-القدم/533762/فيديو-مورينيو-كان-قلقاً-من-ثلاثية-إنتر-ميلان-ولكن?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:31:53 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Doc-T-533762-638840073763668254.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>يامال يرفض التقاط الصور لتجديد العقد مع برشلونة الا بحضور جدّته</title>
+<description>رفض التقاط الصور الرسمية بعد تجديد عقده مع النادي</description>
+<link>https://www.aljadeed.tv/sports/%d9%83%d8%b1%d8%a9-%d8%a7%d9%84%d9%82%d8%af%d9%85/533760/%d9%8a%d8%a7%d9%85%d8%a7%d9%84-%d9%8a%d8%b1%d9%81%d8%b6-%d8%a7%d9%84%d8%aa%d9%82%d8%a7%d8%b7-%d8%a7%d9%84%d8%b5%d9%88%d8%b1-%d9%84%d8%aa%d8%ac%d8%af%d9%8a%d8%af-%d8%a7%d9%84%d8%b9%d9%82%d8%af-%d9%85%d8%b9-%d8%a8%d8%b1%d8%b4%d9%84%d9%88%d9%86%d8%a9-%d8%a7%d9%84%d8%a7-%d8%a8%d8%ad%d8%b6%d9%88%d8%b1-%d8%ac%d8%af%d9%91%d8%aa%d9%87?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/sports/كرة-القدم/533760/يامال-يرفض-التقاط-الصور-لتجديد-العقد-مع-برشلونة-الا-بحضور-جدّته?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:27:56 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Doc-T-533760-638840071050257871.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>مكتب نتنياهو ينفي صحة تقرير لـ &apos;نيويورك تايمز&apos; بشأن التخطيط لضربة إسرائيلية على إيران</title>
+<description></description>
+<link>https://www.aljadeed.tv/news/%d8%b9%d8%b1%d8%a8%d9%8a%d8%a7%d8%aa/533761/%d9%85%d9%83%d8%aa%d8%a8-%d9%86%d8%aa%d9%86%d9%8a%d8%a7%d9%87%d9%88-%d9%8a%d9%86%d9%81%d9%8a-%d8%b5%d8%ad%d8%a9-%d8%aa%d9%82%d8%b1%d9%8a%d8%b1-%d9%84%d9%80-%d9%86%d9%8a%d9%88%d9%8a%d9%88%d8%b1%d9%83-%d8%aa%d8%a7%d9%8a%d9%85%d8%b2-%d8%a8%d8%b4%d8%a3%d9%86-%d8%a7%d9%84%d8%aa%d8%ae%d8%b7%d9%8a%d8%b7-%d9%84%d8%b6%d8%b1%d8%a8%d8%a9-%d8%a5%d8%b3%d8%b1%d8%a7%d8%a6%d9%8a%d9%84%d9%8a%d8%a9-%d8%b9%d9%84%d9%89-%d8%a5%d9%8a%d8%b1%d8%a7%d9%86?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/news/عربيات/533761/مكتب-نتنياهو-ينفي-صحة-تقرير-لـ-نيويورك-تايمز-بشأن-التخطيط-لضربة-إسرائي?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:23:27 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Default-Document-Thumbnail.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>نيويورك تايمز عن مسؤولين أميركيين: التلويح بهجوم إسرائيلي دفع ترامب إلى التحدث مع نتنياهو الذي لم ينكر</title>
+<description></description>
+<link>https://www.aljadeed.tv/news/%d8%b9%d8%b1%d8%a8%d9%8a%d8%a7%d8%aa/533759/%d9%86%d9%8a%d9%88%d9%8a%d9%88%d8%b1%d9%83-%d8%aa%d8%a7%d9%8a%d9%85%d8%b2-%d8%b9%d9%86-%d9%85%d8%b3%d8%a4%d9%88%d9%84%d9%8a%d9%86-%d8%a3%d9%85%d9%8a%d8%b1%d9%83%d9%8a%d9%8a%d9%86-%d8%a7%d9%84%d8%aa%d9%84%d9%88%d9%8a%d8%ad-%d8%a8%d9%87%d8%ac%d9%88%d9%85-%d8%a5%d8%b3%d8%b1%d8%a7%d8%a6%d9%8a%d9%84%d9%8a-%d8%af%d9%81%d8%b9-%d8%aa%d8%b1%d8%a7%d9%85%d8%a8-%d8%a5%d9%84%d9%89-%d8%a7%d9%84%d8%aa%d8%ad%d8%af%d8%ab-%d9%85%d8%b9-%d9%86%d8%aa%d9%86%d9%8a%d8%a7%d9%87%d9%88-%d8%a7%d9%84%d8%b0%d9%8a-%d9%84%d9%85-%d9%8a%d9%86%d9%83%d8%b1?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/news/عربيات/533759/نيويورك-تايمز-عن-مسؤولين-أميركيين-التلويح-بهجوم-إسرائيلي-دفع-ترامب-إلى?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:21:55 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Default-Document-Thumbnail.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>نيويورك تايمز عن مسؤولين أميركيين: مكالمة هاتفية متوترة واحدة على الأقل جرت بين ترمب ونتنياهو بشأن إيران</title>
+<description></description>
+<link>https://www.aljadeed.tv/news/%d8%b9%d8%b1%d8%a8%d9%8a%d8%a7%d8%aa/533758/%d9%86%d9%8a%d9%88%d9%8a%d9%88%d8%b1%d9%83-%d8%aa%d8%a7%d9%8a%d9%85%d8%b2-%d8%b9%d9%86-%d9%85%d8%b3%d8%a4%d9%88%d9%84%d9%8a%d9%86-%d8%a3%d9%85%d9%8a%d8%b1%d9%83%d9%8a%d9%8a%d9%86-%d9%85%d9%83%d8%a7%d9%84%d9%85%d8%a9-%d9%87%d8%a7%d8%aa%d9%81%d9%8a%d8%a9-%d9%85%d8%aa%d9%88%d8%aa%d8%b1%d8%a9-%d9%88%d8%a7%d8%ad%d8%af%d8%a9-%d8%b9%d9%84%d9%89-%d8%a7%d9%84%d8%a3%d9%82%d9%84-%d8%ac%d8%b1%d8%aa-%d8%a8%d9%8a%d9%86-%d8%aa%d8%b1%d9%85%d8%a8-%d9%88%d9%86%d8%aa%d9%86%d9%8a%d8%a7%d9%87%d9%88-%d8%a8%d8%b4%d8%a3%d9%86-%d8%a5%d9%8a%d8%b1%d8%a7%d9%86?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/news/عربيات/533758/نيويورك-تايمز-عن-مسؤولين-أميركيين-مكالمة-هاتفية-متوترة-واحدة-على-الأقل?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:10:05 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Default-Document-Thumbnail.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>نيويورك تايمز عن مسؤولين أميركيين: ترمب قال لنتنياهو إن ضعف إيران يجعل هذه اللحظة مثالية للتفاوض</title>
+<description></description>
+<link>https://www.aljadeed.tv/news/%d8%b9%d8%b1%d8%a8%d9%8a%d8%a7%d8%aa/533757/%d9%86%d9%8a%d9%88%d9%8a%d9%88%d8%b1%d9%83-%d8%aa%d8%a7%d9%8a%d9%85%d8%b2-%d8%b9%d9%86-%d9%85%d8%b3%d8%a4%d9%88%d9%84%d9%8a%d9%86-%d8%a3%d9%85%d9%8a%d8%b1%d9%83%d9%8a%d9%8a%d9%86-%d8%aa%d8%b1%d9%85%d8%a8-%d9%82%d8%a7%d9%84-%d9%84%d9%86%d8%aa%d9%86%d9%8a%d8%a7%d9%87%d9%88-%d8%a5%d9%86-%d8%b6%d8%b9%d9%81-%d8%a5%d9%8a%d8%b1%d8%a7%d9%86-%d9%8a%d8%ac%d8%b9%d9%84-%d9%87%d8%b0%d9%87-%d8%a7%d9%84%d9%84%d8%ad%d8%b8%d8%a9-%d9%85%d8%ab%d8%a7%d9%84%d9%8a%d8%a9-%d9%84%d9%84%d8%aa%d9%81%d8%a7%d9%88%d8%b6?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/news/عربيات/533757/نيويورك-تايمز-عن-مسؤولين-أميركيين-ترمب-قال-لنتنياهو-إن-ضعف-إيران-يجعل?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:09:18 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Default-Document-Thumbnail.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>وزير الخارجية الإيراني: إذا كان موقف بريطانيا هو &apos;صفر تخصيب&apos; في إيران فلا يبقى هناك ما يمكننا مناقشته بشأن الملف النووي</title>
+<description></description>
+<link>https://www.aljadeed.tv/news/%d8%b9%d8%b1%d8%a8%d9%8a%d8%a7%d8%aa/533756/%d9%88%d8%b2%d9%8a%d8%b1-%d8%a7%d9%84%d8%ae%d8%a7%d8%b1%d8%ac%d9%8a%d8%a9-%d8%a7%d9%84%d8%a5%d9%8a%d8%b1%d8%a7%d9%86%d9%8a-%d8%a5%d8%b0%d8%a7-%d9%83%d8%a7%d9%86-%d9%85%d9%88%d9%82%d9%81-%d8%a8%d8%b1%d9%8a%d8%b7%d8%a7%d9%86%d9%8a%d8%a7-%d9%87%d9%88-%d8%b5%d9%81%d8%b1-%d8%aa%d8%ae%d8%b5%d9%8a%d8%a8-%d9%81%d9%8a-%d8%a5%d9%8a%d8%b1%d8%a7%d9%86-%d9%81%d9%84%d8%a7-%d9%8a%d8%a8%d9%82%d9%89-%d9%87%d9%86%d8%a7%d9%83-%d9%85%d8%a7-%d9%8a%d9%85%d9%83%d9%86%d9%86%d8%a7-%d9%85%d9%86%d8%a7%d9%82%d8%b4%d8%aa%d9%87-%d8%a8%d8%b4%d8%a3%d9%86-%d8%a7%d9%84%d9%85%d9%84%d9%81-%d8%a7%d9%84%d9%86%d9%88%d9%88%d9%8a?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/news/عربيات/533756/وزير-الخارجية-الإيراني-إذا-كان-موقف-بريطانيا-هو-صفر-تخصيب-في-إيران-فلا?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:07:23 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Default-Document-Thumbnail.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>إعلام إيراني: إعدام رجل بتهمة التجسس لصالح إسرائيل</title>
+<description></description>
+<link>https://www.aljadeed.tv/news/%d8%b9%d8%b1%d8%a8%d9%8a%d8%a7%d8%aa/533755/%d8%a5%d8%b9%d9%84%d8%a7%d9%85-%d8%a5%d9%8a%d8%b1%d8%a7%d9%86%d9%8a-%d8%a5%d8%b9%d8%af%d8%a7%d9%85-%d8%b1%d8%ac%d9%84-%d8%a8%d8%aa%d9%87%d9%85%d8%a9-%d8%a7%d9%84%d8%aa%d8%ac%d8%b3%d8%b3-%d9%84%d8%b5%d8%a7%d9%84%d8%ad-%d8%a5%d8%b3%d8%b1%d8%a7%d8%a6%d9%8a%d9%84?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/news/عربيات/533755/إعلام-إيراني-إعدام-رجل-بتهمة-التجسس-لصالح-إسرائيل?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 05:06:42 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Default-Document-Thumbnail.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>&amp;quot;مهل محددة&amp;quot; في جعبة أورتاغوس.. ولا فترة &amp;quot;سماح&amp;quot; (نداء الوطن) </title>
+<description>كتبت صحيفة نداء الوطن: </description>
+<link>https://www.aljadeed.tv/news/%d9%85%d8%ad%d9%84%d9%8a%d8%a7%d8%aa/533753/quot%d9%85%d9%87%d9%84-%d9%85%d8%ad%d8%af%d8%af%d8%a9quot-%d9%81%d9%8a-%d8%ac%d8%b9%d8%a8%d8%a9-%d8%a3%d9%88%d8%b1%d8%aa%d8%a7%d8%ba%d9%88%d8%b3-%d9%88%d9%84%d8%a7-%d9%81%d8%aa%d8%b1%d8%a9-quot%d8%b3%d9%85%d8%a7%d8%adquot-%d9%86%d8%af%d8%a7%d8%a1-%d8%a7%d9%84%d9%88%d8%b7%d9%86?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/news/محليات/533753/مهل-محددة-في-جعبة-أورتاغوس-ولا-فترة-سماح-نداء-الوطن?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 04:54:35 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Doc-T-533753-638840050140262369.png' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>أورتاغوس أجلت زيارتها إلى لبنان.. والسبب؟ </title>
+<description>جاءت في أسرار صحيفة نداء الوطن: أجّلت الموفدة الأميركية مورغان أورتاغوس زيارتها للبنان أو المنطقة لأسباب تتعلق بالتغييرات الحاصلة في هيكلية مجلس الأمن القومي والتي تحصل على خلفية المفاوضات بين الولايات المتحدة وإيران بشأن اتفاق نووي جديد.&lt;br/&gt;&lt;br/&gt;</description>
+<link>https://www.aljadeed.tv/news/%d9%85%d8%ad%d9%84%d9%8a%d8%a7%d8%aa/533752/%d8%a3%d9%88%d8%b1%d8%aa%d8%a7%d8%ba%d9%88%d8%b3-%d8%a3%d8%ac%d9%84%d8%aa-%d8%b2%d9%8a%d8%a7%d8%b1%d8%aa%d9%87%d8%a7-%d8%a5%d9%84%d9%89-%d9%84%d8%a8%d9%86%d8%a7%d9%86-%d9%88%d8%a7%d9%84%d8%b3%d8%a8%d8%a8%d8%9f?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/news/محليات/533752/أورتاغوس-أجلت-زيارتها-إلى-لبنان-والسبب؟?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 04:48:22 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Doc-T-533752-638840045976931508.png' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>أعداد كبيرة من الإماراتيين إلى لبنان الأسبوع المقبل </title>
+<description>جاء في أسرار صحيفة النهار: شوهدت في قرى وبلدات بحمدون والمتن الأعلى، عائلات كويتية حضرت لتفقد منازلها، وعلم أن أفرادها سيعودون بأعداد كبيرة خلال الأسابيع المقبلة بعدما تأكدوا من جاهزية منازلهم أو أطلقوا فيها ورش تنظيف واطلعوا على أوضاع البلد.&lt;br/&gt;&lt;br/&gt;</description>
+<link>https://www.aljadeed.tv/news/%d9%85%d8%ad%d9%84%d9%8a%d8%a7%d8%aa/533751/%d8%a3%d8%b9%d8%af%d8%a7%d8%af-%d9%83%d8%a8%d9%8a%d8%b1%d8%a9-%d9%85%d9%86-%d8%a7%d9%84%d8%a5%d9%85%d8%a7%d8%b1%d8%a7%d8%aa%d9%8a%d9%8a%d9%86-%d8%a5%d9%84%d9%89-%d9%84%d8%a8%d9%86%d8%a7%d9%86-%d8%a7%d9%84%d8%a3%d8%b3%d8%a8%d9%88%d8%b9-%d8%a7%d9%84%d9%85%d9%82%d8%a8%d9%84?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/news/محليات/533751/أعداد-كبيرة-من-الإماراتيين-إلى-لبنان-الأسبوع-المقبل?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 04:44:08 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Doc-T-533751-638840043428862338.png' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>الوكالة الوطنية: الجيش الإسرائيلي يقوم بعملية تمشيط في اتجاه سهل مرجعيون</title>
+<description></description>
+<link>https://www.aljadeed.tv/news/%d9%85%d8%ad%d9%84%d9%8a%d8%a7%d8%aa/533754/%d8%a7%d9%84%d9%88%d9%83%d8%a7%d9%84%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d8%ac%d9%8a%d8%b4-%d8%a7%d9%84%d8%a5%d8%b3%d8%b1%d8%a7%d8%a6%d9%8a%d9%84%d9%8a-%d9%8a%d9%82%d9%88%d9%85-%d8%a8%d8%b9%d9%85%d9%84%d9%8a%d8%a9-%d8%aa%d9%85%d8%b4%d9%8a%d8%b7-%d9%81%d9%8a-%d8%a7%d8%aa%d8%ac%d8%a7%d9%87-%d8%b3%d9%87%d9%84-%d9%85%d8%b1%d8%ac%d8%b9%d9%8a%d9%88%d9%86?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/news/محليات/533754/الوكالة-الوطنية-الجيش-الإسرائيلي-يقوم-بعملية-تمشيط-في-اتجاه-سهل-مرجعيو?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Wed, 28 May 2025 04:41:51 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Default-Document-Thumbnail.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>وفد عسكري لبناني في دمشق لبحث المستجدات الأمنية على الحدود</title>
+<description>أعلنت وزارة الداخلية السورية أن اللواء أحمد لطوف معاون وزير الداخلية للشؤون الشرطية استقبل وفداً من الجيش اللبناني برئاسة العميد الركن ميشال بطرس.&lt;br/&gt;</description>
+<link>https://www.aljadeed.tv/news/%d9%85%d8%ad%d9%84%d9%8a%d8%a7%d8%aa/533750/%d9%88%d9%81%d8%af-%d8%b9%d8%b3%d9%83%d8%b1%d9%8a-%d9%84%d8%a8%d9%86%d8%a7%d9%86%d9%8a-%d9%81%d9%8a-%d8%af%d9%85%d8%b4%d9%82-%d9%84%d8%a8%d8%ad%d8%ab-%d8%a7%d9%84%d9%85%d8%b3%d8%aa%d8%ac%d8%af%d8%a7%d8%aa-%d8%a7%d9%84%d8%a3%d9%85%d9%86%d9%8a%d8%a9-%d8%b9%d9%84%d9%89-%d8%a7%d9%84%d8%ad%d8%af%d9%88%d8%af?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/news/محليات/533750/وفد-عسكري-لبناني-في-دمشق-لبحث-المستجدات-الأمنية-على-الحدود?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Tue, 27 May 2025 19:34:07 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Doc-T-533750-638839714115062006.png' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>وزارة الداخلية السورية: لقاء في دمشق مع وفد من الجيش اللبناني لبحث سبل تعزيز التعاون لضبط ومنع عمليات التهريب</title>
+<description></description>
+<link>https://www.aljadeed.tv/news/%d9%85%d8%ad%d9%84%d9%8a%d8%a7%d8%aa/533749/%d9%88%d8%b2%d8%a7%d8%b1%d8%a9-%d8%a7%d9%84%d8%af%d8%a7%d8%ae%d9%84%d9%8a%d8%a9-%d8%a7%d9%84%d8%b3%d9%88%d8%b1%d9%8a%d8%a9-%d9%84%d9%82%d8%a7%d8%a1-%d9%81%d9%8a-%d8%af%d9%85%d8%b4%d9%82-%d9%85%d8%b9-%d9%88%d9%81%d8%af-%d9%85%d9%86-%d8%a7%d9%84%d8%ac%d9%8a%d8%b4-%d8%a7%d9%84%d9%84%d8%a8%d9%86%d8%a7%d9%86%d9%8a-%d9%84%d8%a8%d8%ad%d8%ab-%d8%b3%d8%a8%d9%84-%d8%aa%d8%b9%d8%b2%d9%8a%d8%b2-%d8%a7%d9%84%d8%aa%d8%b9%d8%a7%d9%88%d9%86-%d9%84%d8%b6%d8%a8%d8%b7-%d9%88%d9%85%d9%86%d8%b9-%d8%b9%d9%85%d9%84%d9%8a%d8%a7%d8%aa-%d8%a7%d9%84%d8%aa%d9%87%d8%b1%d9%8a%d8%a8?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/news/محليات/533749/وزارة-الداخلية-السورية-لقاء-في-دمشق-مع-وفد-من-الجيش-اللبناني-لبحث-سبل?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Tue, 27 May 2025 19:12:01 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Default-Document-Thumbnail.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+<item>
+<title>تصريح مفاجئ من ريا ابي راشد عن المسلمين : تعرفت عليهن لما هاجرت </title>
+<description>في هذه الحلقة من &amp;quot;الفصول الأربعة&amp;quot;، يستضيف الإعلامي علي ياسين، الاعلامية اللبنانية ريا ابي راشد، في اطلالة نادرة على الاعلام اللبناني. </description>
+<link>https://www.aljadeed.tv/entertainment/%d8%a3%d8%ae%d8%a8%d8%a7%d8%b1-%d9%81%d9%86%d9%8a%d8%a9/533728/%d8%aa%d8%b5%d8%b1%d9%8a%d8%ad-%d9%85%d9%81%d8%a7%d8%ac%d8%a6-%d9%85%d9%86-%d8%b1%d9%8a%d8%a7-%d8%a7%d8%a8%d9%8a-%d8%b1%d8%a7%d8%b4%d8%af-%d8%b9%d9%86-%d8%a7%d9%84%d9%85%d8%b3%d9%84%d9%85%d9%8a%d9%86-%d8%aa%d8%b9%d8%b1%d9%81%d8%aa-%d8%b9%d9%84%d9%8a%d9%87%d9%86-%d9%84%d9%85%d8%a7-%d9%87%d8%a7%d8%ac%d8%b1%d8%aa?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</link>
+<guid isPermaLink="false">https://www.aljadeed.tv/entertainment/أخبار-فنية/533728/تصريح-مفاجئ-من-ريا-ابي-راشد-عن-المسلمين-تعرفت-عليهن-لما-هاجرت?src=rss&amp;utm_source=TheWALL360&amp;utm_medium=Rss-articles&amp;utm_campaign=rss&amp;utm_term=Rss</guid>
+<pubDate>Tue, 27 May 2025 19:00:00 GMT</pubDate>
+<media:content url='https://www.aljadeed.tv/uploadImages/DocumentImages/Doc-T-533728-638839563976521543.jpg' medium="image" type="image/jpeg"/>
+</item>
+
+</channel>
+</rss>
