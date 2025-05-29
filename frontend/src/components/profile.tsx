@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { jwtDecode } from 'jwt-decode';
 import {
   Box,
   Typography,
@@ -35,6 +36,10 @@ interface Source {
   name: string;
 }
 
+interface TokenPayload {
+  sub: string;
+}
+
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [sources, setSources] = useState<Source[]>([]);
@@ -52,9 +57,10 @@ export default function ProfilePage() {
     navigate('/');
   };
 
-  const handleBackHome = () => {
-    navigate('/');
-  };
+ const handleBackHome = () => {
+  window.location.href = '/';
+};
+
 
   const handleUpdatePreferences = async () => {
     try {

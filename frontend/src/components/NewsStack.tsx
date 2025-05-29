@@ -7,11 +7,14 @@ import { fetchNews } from '../services/newsService';
 import { Mode, NewsStackProps } from '../types/types';
 
 export default function NewsStack({ language, searchQuery }: NewsStackProps) {
-  const [news, setNews]                       = useState<any[]>([]);
-  const [offset, setOffset]                   = useState(0);
-  const [loading, setLoading]                 = useState(false);
-  const [hasMore, setHasMore]                 = useState(true);
-
+  const [news, setNews] = useState<any[]>([]);
+  const [offset, setOffset] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [isFiltered, setIsFiltered] = useState(false);
+  const [currentSources, setCurrentSources] = useState<string[]>([]);
+  const [initialSources, setInitialSources] = useState<string[]>([]);
+  
   // Applied filters
   const [appliedSources,    setAppliedSources]    = useState<string[]>([]);
   const [appliedSourceMode, setAppliedSourceMode] = useState<Mode>('contains_any');
@@ -23,13 +26,12 @@ export default function NewsStack({ language, searchQuery }: NewsStackProps) {
   const [draftSourceMode, setDraftSourceMode] = useState<Mode>('contains_any');
   const [draftTopics,     setDraftTopics]     = useState<string[]>([]);
   const [draftTopicMode,  setDraftTopicMode]  = useState<Mode>('contains_any');
-
-  const pageSize    = 10;
-  const startTime   = new Date().toISOString();
+  const pageSize = 10;
+  const startTime = new Date().toISOString();
   const observerRef = useRef<HTMLDivElement | null>(null);
-  const didInit     = useRef(false);
+  const didInitialFetch = useRef(false);
 
-  const loadNews = async (
+ const loadNews = async (
     sources: string[],
     sourceMode: Mode,
     topics: string[],
@@ -61,17 +63,17 @@ export default function NewsStack({ language, searchQuery }: NewsStackProps) {
     setLoading(false);
   };
 
-  // 1) Initial load on mount (includes initial searchQuery)
+ // 1) Initial load on mount (includes initial searchQuery)
   useEffect(() => {
-    if (!didInit.current) {
+    if (!didInitialFetch.current) {
       loadNews([], 'contains_any', [], 'contains_any', 0, searchQuery);
-      didInit.current = true;
+      didInitialFetch.current = true;
     }
   }, []);
 
   // 2) Re-load whenever the searchQuery changes
   useEffect(() => {
-    if (didInit.current) {
+    if (didInitialFetch.current) {
       setOffset(0);
       loadNews(
         appliedSources,
@@ -115,7 +117,7 @@ export default function NewsStack({ language, searchQuery }: NewsStackProps) {
     searchQuery,
   ]);
 
-  const handleApply = async () => {
+ const handleApply = async () => {
     setLoading(true);
     await loadNews(
       draftSources,

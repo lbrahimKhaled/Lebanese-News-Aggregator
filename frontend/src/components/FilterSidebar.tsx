@@ -11,12 +11,14 @@ import {
 } from '@mui/material';
 import './FilterSidebar.css';
 import { fetchLabels } from '../services/newsService';
+import { fetchPreferences, UserPreferences } from '../services/preferencesService';
 import {
   APISource,
   FilterSidebarProps
 } from '../types/types';
 
 const DOMAIN = import.meta.env.VITE_API_URL;
+
 export default function FilterSidebar({
   draftSources,
   draftSourceMode,
@@ -30,10 +32,34 @@ export default function FilterSidebar({
   onApply,
 }: FilterSidebarProps) {
   const [availableSources, setAvailableSources] = useState<APISource[]>([]);
-  const [availableTopics, setAvailableTopics]   = useState<string[]>([]);
-  const [isOpen, setIsOpen]                     = useState(false);
+  const [availableTopics, setAvailableTopics] = useState<string[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const [preferredSources, setPreferredSources] = useState<string[]>([]);
+  const [loadingPreferences, setLoadingPreferences] = useState(true);
+
+  // Fetch preferences with async inside useEffect
+  useEffect(() => {
+    async function loadPreferences() {
+      setLoadingPreferences(true);
+      const prefs: UserPreferences | null = await fetchPreferences();
+      if (prefs && prefs.source_ids.length > 0) {
+        setPreferredSources(prefs.source_ids);
+      }
+      setLoadingPreferences(false);
+    }
+    loadPreferences();
+  }, []);
+
+  // Sync preferredSources to draftSources if draftSources is empty
+  useEffect(() => {
+    if (!loadingPreferences && preferredSources.length > 0 && draftSources.length === 0) {
+      setDraftSources(preferredSources);
+    }
+  }, [loadingPreferences, preferredSources, draftSources, setDraftSources]);
+
+  // Fetch sources and labels on mount
   useEffect(() => {
     fetch(`${DOMAIN}/api/news/sources`)
       .then(r => r.json())
@@ -45,7 +71,7 @@ export default function FilterSidebar({
       .catch(console.error);
   }, []);
 
-  // close sidebar when clicking truly outside (not on the popper)
+  // Close sidebar when clicking outside
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (

@@ -7,10 +7,7 @@ import Link from '@mui/material/Link';
 import Chip from '@mui/material/Chip';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
-
-// Default fallback image
 import defaultImage from '../assets/image.png';
-
 import { News } from './News';
 
 interface NewsCardProps {
@@ -18,77 +15,40 @@ interface NewsCardProps {
   language: 'ar' | 'en';
 }
 
-// Helper function to shorten URLs for display
 const shortenUrl = (url: string): string => {
   try {
     const urlObj = new URL(url);
     let domain = urlObj.hostname;
-
-    // Remove www. if present
-    if (domain.startsWith('www.')) {
-      domain = domain.substring(4);
-    }
-
-    // For very long domains, truncate
-    if (domain.length > 25) {
-      domain = domain.substring(0, 22) + '...';
-    }
-
-    // Add path if it's short, otherwise truncate
+    if (domain.startsWith('www.')) domain = domain.substring(4);
+    if (domain.length > 25) domain = domain.substring(0, 22) + '...';
     let path = urlObj.pathname;
     if (path.length > 1) {
-      if (path.length > 15) {
-        path = path.substring(0, 12) + '...';
-      }
+      path = path.length > 15 ? path.substring(0, 12) + '...' : path;
     } else {
       path = '';
     }
-
     return domain + path;
-  } catch (e) {
-    // If the URL is invalid, return a truncated version of the original
+  } catch {
     return url.length > 30 ? url.substring(0, 27) + '...' : url;
   }
 };
 
-// Helper function to format date based on language
 const formatDate = (date: Date | string | undefined, language: 'ar' | 'en'): string => {
   if (!date) return '';
-
   try {
     const dateObj = typeof date === 'string' ? new Date(date) : date;
-
-    // Check if the date is valid
     if (isNaN(dateObj.getTime())) return '';
-
-    // Format date based on language
-    if (language === 'ar') {
-      // Arabic date format
-      const options: Intl.DateTimeFormatOptions = {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: 'numeric',
-        hour12: true,
-        timeZoneName: 'short'
-      };
-      return new Intl.DateTimeFormat('ar-AE', options).format(dateObj);
-    } else {
-      // English date format
-      const options: Intl.DateTimeFormatOptions = {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: 'numeric',
-        hour12: true,
-        timeZoneName: 'short'
-      };
-      return new Intl.DateTimeFormat('en-US', options).format(dateObj);
-    }
-  } catch (e) {
-    console.error('Error formatting date:', e);
+    const options: Intl.DateTimeFormatOptions = {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      hour12: true,
+      timeZoneName: 'short'
+    };
+    return new Intl.DateTimeFormat(language === 'ar' ? 'ar-AE' : 'en-US', options).format(dateObj);
+  } catch {
     return '';
   }
 };
@@ -111,28 +71,23 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
 
   const imageUrl = imageError ? defaultImage : (newsItem.image_url ? ensureHttps(newsItem.image_url) : defaultImage);
 
-  const contentText = newsItem.summary || ''; // Prevent errors if `content` is undefined
-  const contentPreview = contentText.split('\n')[0];
+  const contentText = newsItem.summary || '';
+  const contentPreview = contentText.slice(0, 300); // Adjust preview character count as needed
   const fullContent = contentText;
-  const hasMoreContent = contentText.includes('\n');
+
+  const hasMoreContent =
+    contentText.length > contentPreview.length; // Updated logic to detect if "Read More" is needed
 
   const articles = Array.isArray(newsItem.articles) ? newsItem.articles : [];
   const visibleArticles = showAllArticles ? articles : articles.slice(0, 3);
   const hasMoreArticles = articles.length > 2;
 
-  // Format the publication date
   const formattedDate = formatDate(newsItem.publish_date, language);
-
-  // Get sources from the News item
   const sources = Array.isArray(newsItem.sources) ? newsItem.sources : [];
   const hasSources = sources.length > 0;
 
   const handleLinkClick = (url: string) => {
-    setVisitedLinks(prev => {
-      const newSet = new Set(prev);
-      newSet.add(url);
-      return newSet;
-    });
+    setVisitedLinks(prev => new Set(prev).add(url));
   };
 
   return (
@@ -150,7 +105,6 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
         p: 1,
       }}
     >
-      {/* Image Section */}
       <Box
         sx={{
           width: '100%',
@@ -173,7 +127,6 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
         />
       </Box>
 
-      {/* Content Section */}
       <Box
         sx={{
           flex: 1,
@@ -200,7 +153,6 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
             {newsItem.title || 'Untitled'}
           </Typography>
 
-          {/* Publication Date */}
           {formattedDate && (
             <Typography
               variant="subtitle1"
@@ -216,7 +168,6 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
             </Typography>
           )}
 
-          {/* Source Tags */}
           {hasSources && (
             <Box
               sx={{
@@ -291,7 +242,6 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
           </Typography>
         )}
 
-        {/* Articles Section */}
         {articles.length > 0 && (
           <Box sx={{ mt: isMobile ? 1 : 3 }}>
             <Typography
@@ -320,7 +270,7 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
                     '&:hover': { textDecoration: 'underline' },
                     fontSize: isMobile ? '0.8rem' : '0.9rem',
                   }}
-                  title={source.url} // Show full URL on hover
+                  title={source.url}
                 >
                   {shortenUrl(source.url)}
                 </Link>
@@ -342,8 +292,8 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
                       ? 'عرض أقل'
                       : 'Show Less'
                     : isRTL
-                      ? 'المزيد من المقالات'
-                      : 'More Articles'}
+                      ? 'المزيد من المقالات...'
+                      : 'More Articles...'}
                 </Typography>
               )}
             </Box>

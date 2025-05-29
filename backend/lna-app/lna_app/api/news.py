@@ -87,19 +87,16 @@ async def create_source_endpoint(source_data: SourceCreate) -> None:
     await create_source(source_data)
 
 
-
 @router.post("/users")
 async def create_user_endpoint(user_data: UserCreate) -> None:
     """Create a new user."""
     await create_user(user_data)
 
 
-
 @router.post("/articles")
 async def create_article_endpoint(article_data: ArticleCreate) -> None:
     """Create a new article."""
     await create_article(article_data)
-
 
 
 @router.post("/stories/create")
@@ -110,7 +107,7 @@ async def create_story_endpoint(story_data: AggregatedStoryCreate) -> None:
 
 @router.post("/cluster_articles_by_time")
 async def cluster_articles_by_time(
-    time_based_clustering_request: TimeBasedClusteringRequest
+    time_based_clustering_request: TimeBasedClusteringRequest,
 ) -> None:
     """Group the articles of the last day and put them as a story"""
     await cluster_articles_into_stories_by_date(time_based_clustering_request)

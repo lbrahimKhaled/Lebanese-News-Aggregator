@@ -47,14 +47,13 @@ async def update_user_preferences(request: Request) -> UserPreferences:
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid JSON body")
 
-    # Optional: validate UUIDs
-
     valid_ids = []
     for sid in source_ids:
         try:
             valid_ids.append(UUID(sid))
         except Exception:
             continue
+
     user.preferences.source_ids = valid_ids
 
     if language:
@@ -62,12 +61,11 @@ async def update_user_preferences(request: Request) -> UserPreferences:
             user.preferences.language = Language(language)
         except ValueError:
             user.preferences.language = Language("unknown")
-    assert isinstance(user, User)
+
     await user.save()
 
-    from lna_app.schema.schema import UserPreferences as SchemaUserPreferences
-
-    return SchemaUserPreferences(
-        source_ids=user.preferences.source_ids,
+    # Explicit conversion to schema.UserPreferences
+    return UserPreferences(
         language=user.preferences.language,
+        source_ids=user.preferences.source_ids
     )

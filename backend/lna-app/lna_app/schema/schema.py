@@ -200,6 +200,7 @@ class AggregatedStoryCreate(BaseModel):
     )
 
 
+
 class TimeBasedClusteringRequest(BaseModel):
     """
     Schema for time-based clustering request parameters.
