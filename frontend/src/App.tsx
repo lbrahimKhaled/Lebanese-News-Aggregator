@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { Box } from "@mui/material";
 import { GoogleOAuthProvider } from "@react-oauth/google";
@@ -43,7 +43,7 @@ export default function App() {
 
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/profile" element={<ProfilePage />} />
-            
+
           </Routes>
         </Box>
       </Router>

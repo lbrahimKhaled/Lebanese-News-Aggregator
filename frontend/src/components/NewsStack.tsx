@@ -11,27 +11,24 @@ export default function NewsStack({ language, searchQuery }: NewsStackProps) {
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [isFiltered, setIsFiltered] = useState(false);
-  const [currentSources, setCurrentSources] = useState<string[]>([]);
-  const [initialSources, setInitialSources] = useState<string[]>([]);
-  
+
   // Applied filters
-  const [appliedSources,    setAppliedSources]    = useState<string[]>([]);
+  const [appliedSources, setAppliedSources] = useState<string[]>([]);
   const [appliedSourceMode, setAppliedSourceMode] = useState<Mode>('contains_any');
-  const [appliedTopics,     setAppliedTopics]     = useState<string[]>([]);
-  const [appliedTopicMode,  setAppliedTopicMode]  = useState<Mode>('contains_any');
+  const [appliedTopics, setAppliedTopics] = useState<string[]>([]);
+  const [appliedTopicMode, setAppliedTopicMode] = useState<Mode>('contains_any');
 
   // Draft filters
-  const [draftSources,    setDraftSources]    = useState<string[]>([]);
+  const [draftSources, setDraftSources] = useState<string[]>([]);
   const [draftSourceMode, setDraftSourceMode] = useState<Mode>('contains_any');
-  const [draftTopics,     setDraftTopics]     = useState<string[]>([]);
-  const [draftTopicMode,  setDraftTopicMode]  = useState<Mode>('contains_any');
+  const [draftTopics, setDraftTopics] = useState<string[]>([]);
+  const [draftTopicMode, setDraftTopicMode] = useState<Mode>('contains_any');
   const pageSize = 10;
   const startTime = new Date().toISOString();
   const observerRef = useRef<HTMLDivElement | null>(null);
   const didInitialFetch = useRef(false);
 
- const loadNews = async (
+  const loadNews = async (
     sources: string[],
     sourceMode: Mode,
     topics: string[],
@@ -42,14 +39,14 @@ export default function NewsStack({ language, searchQuery }: NewsStackProps) {
     setLoading(true);
     const currentOffset = offsetOverride ?? offset;
     const fetched = await fetchNews({
-      sourceIds:    sources,
+      sourceIds: sources,
       sourceMode,
       labelStrings: topics,
-      labelMode:    topicMode,
+      labelMode: topicMode,
       startTime,
-      offset:       currentOffset,
+      offset: currentOffset,
       pageSize,
-      searchQuery:  query || '',
+      searchQuery: query || '',
     });
 
     if (offsetOverride === 0) {
@@ -63,7 +60,7 @@ export default function NewsStack({ language, searchQuery }: NewsStackProps) {
     setLoading(false);
   };
 
- // 1) Initial load on mount (includes initial searchQuery)
+  // 1) Initial load on mount (includes initial searchQuery)
   useEffect(() => {
     if (!didInitialFetch.current) {
       loadNews([], 'contains_any', [], 'contains_any', 0, searchQuery);
@@ -117,7 +114,7 @@ export default function NewsStack({ language, searchQuery }: NewsStackProps) {
     searchQuery,
   ]);
 
- const handleApply = async () => {
+  const handleApply = async () => {
     setLoading(true);
     await loadNews(
       draftSources,
@@ -160,36 +157,36 @@ export default function NewsStack({ language, searchQuery }: NewsStackProps) {
   return (
     <Box
       sx={{
-        display:       'flex',
+        display: 'flex',
         flexDirection: 'column',
-        alignItems:    'center',
-        width:         '90vw',
-        maxWidth:      '100%',
-        p:             { xs: 1, sm: 2, md: 3 },
-        direction:     language === 'ar' ? 'rtl' : 'ltr',
-        mx:            'auto',
+        alignItems: 'center',
+        width: '90vw',
+        maxWidth: '100%',
+        p: { xs: 1, sm: 2, md: 3 },
+        direction: language === 'ar' ? 'rtl' : 'ltr',
+        mx: 'auto',
       }}
     >
       <FilterSidebar
-        draftSources       ={draftSources}
-        draftSourceMode    ={draftSourceMode}
-        draftTopics        ={draftTopics}
-        draftTopicMode     ={draftTopicMode}
-        setDraftSources    ={setDraftSources}
-        setDraftSourceMode ={setDraftSourceMode}
-        setDraftTopics     ={setDraftTopics}
-        setDraftTopicMode  ={setDraftTopicMode}
-        onClearAll         ={handleClearAll}
-        onApply            ={handleApply}
+        draftSources={draftSources}
+        draftSourceMode={draftSourceMode}
+        draftTopics={draftTopics}
+        draftTopicMode={draftTopicMode}
+        setDraftSources={setDraftSources}
+        setDraftSourceMode={setDraftSourceMode}
+        setDraftTopics={setDraftTopics}
+        setDraftTopicMode={setDraftTopicMode}
+        onClearAll={handleClearAll}
+        onApply={handleApply}
       />
 
       {news.map((item, idx) => (
         <Box
           key={idx}
           sx={{
-            width:    '100%',
+            width: '100%',
             maxWidth: 1200,
-            mb:       4,
+            mb: 4,
           }}
         >
           <NewsCard newsItem={item} language={language} />

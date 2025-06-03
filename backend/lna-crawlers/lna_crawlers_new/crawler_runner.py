@@ -24,8 +24,17 @@ class CrawlerRunner:
     await crawler_engine.run_and_save()
     """
 
-    def __init__(self, crawlers: list[AbstractCrawler]) -> None:
+    def __init__(
+        self,
+        database_username: str,
+        database_password: str,
+        mongo_uri_part2: str,
+        crawlers: list[AbstractCrawler],
+    ) -> None:
         self.crawlers = crawlers
+        self.database_username = database_username
+        self.database_password = database_password
+        self.mongo_uri_part2 = mongo_uri_part2
 
     async def run_and_save(self) -> None:
         # different crawlers are okay to run without max degree of parallelism
