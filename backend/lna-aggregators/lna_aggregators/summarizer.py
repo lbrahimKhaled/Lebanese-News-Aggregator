@@ -170,24 +170,28 @@ class Summarizer:
             operation_name="generate_claims",
         )
 
-        logging.info(
-            f"generated {len(response_text)} claims for article content of length"
-            + f" {len(article.content)}"
-        )
+        
 
         try:
             output = json.loads(response_text)
+            logging.info(
+            f"generated {len(output)} claims for article content of length"
+            + f" {len(article.content)}"
+            )
             response = []
             for clm in output:
-                response.append[Claim(
-                    text=clm["text"],
-                    article_id=article.id
-                )]
+                response.append(
+                    Claim(
+                    text=clm,
+                    article_id=article.uuid
+                    )
+                )
             return response
         
         except Exception as error:
-            logging.info(error)
+            logging.error(error)
             return []
+
 
 
     async def generate_title(
@@ -289,25 +293,27 @@ The title needs to be in the following language: {output_language}.
         try:
             output = json.loads(response_text)
             response : list[AggregatedClaim] = []
+            claim_ids = set(claim.claim_id for claim in claims)
+            article_ids = set(claim.article_id for claim in claims)
             for aggclm in output:
-                response.append(AggregatedClaim.model_validate_json(json.dumps(aggclm)))
-            
-            for aggclm in response:
-                if not set(aggclm.claim_id_list).issubset(set(claim.claim_id for claim in claims)):
-                    logging.info("Function created non-existent claim IDs in the output.\n")
-                    response.remove(aggclm)
-                if not set(aggclm.article_id_list).issubset(set(claim.article_id for claim in claims)):
-                    logging.info("Function created non-existent article IDs in the output.\n")
-                    response.remove(aggclm)
-                    
-            
+                aggregated_claim = AggregatedClaim.model_validate_json(json.dumps(aggclm))
+                clm_ls_is_subset = set(aggregated_claim.claim_ids).issubset(claim_ids)
+                art_ls_is_subset = set(aggregated_claim.article_ids).issubset(article_ids)
+                if art_ls_is_subset and clm_ls_is_subset:
+                    response.append(aggregated_claim)
+                else:
+                    if not clm_ls_is_subset:
+                        logging.info("Function created non-existent claim IDs in the output.\n")
+                    if not art_ls_is_subset:
+                        logging.info("Function created non-existent article IDs in the output.\n")
+
             for claim in claims:
                 clm_id_found = False
                 art_id_found = False
                 for aggclm in response:
-                    if claim.claim_id in aggclm.claim_id_list:
+                    if claim.claim_id in aggclm.claim_ids:
                         clm_id_found = True
-                    if claim.article_id in aggclm.article_id_list:
+                    if claim.article_id in aggclm.article_ids:
                         art_id_found = True
                 if not clm_id_found:
                     logging.info(f"Claim ID {claim.claim_id} not found in output.\n")
@@ -317,5 +323,5 @@ The title needs to be in the following language: {output_language}.
             return response
         
         except Exception as error:
-            logging.info(error)
+            logging.error(error)
             return []

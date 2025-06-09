@@ -188,12 +188,12 @@ class AggregatedClaim(TimeStampedModel):
         description = "The claim text itself."
     )
     
-    article_id_list: list[UUIDstr] = Field(
+    article_ids: list[UUIDstr] = Field(
         ...,
         description = "List of IDs of the articles from which the source claims were generated."
     )
     
-    claim_id_list: list[UUIDstr] = Field(
+    claim_ids: list[UUIDstr] = Field(
         ...,
         description = "List of IDs of the claims from which the aggregated claim was generated."
     )
