@@ -8,7 +8,8 @@ from google import genai
 from google.api_core import exceptions
 from google.genai import types
 from google.genai.client import AsyncClient
-
+from lna_db.models.news import Article, Claim, AggregatedClaim
+import json
 
 class Summarizer:
     def __init__(self, gemeni_client: AsyncClient | None = None):
@@ -125,6 +126,70 @@ class Summarizer:
 
         return response_text
 
+    async def generate_claims(
+        self,
+        article: Article,
+        output_language: str = "arabic",
+    ) -> list[Claim]:
+        config = types.GenerateContentConfig(
+            system_instruction=f"""
+        You are an assistant responsible of aggregating news happening in Lebanon.
+        Your task is to generate claims as bullet points in a python list for what happened in a given article.
+        You will be given the current article content. Please generate anywhere from 1 to 3 claims which would best describe what
+        happened in this article. Each claim should capture an important point or event.
+        All related events or claims (cause, effect, problem, solution...) have to be considered as one event (thus mentioned in one claim).
+        For the above condition, make sure that the claims generated are not related, if they are, merge them into one event.
+        Merge closely related points into one claim.
+        Avoid repetition or minor details.
+        Avoid repeating the same event with slightly different wording.
+        Claims should be concise and not include minor details.
+        The claims have to be brief, each claim should be a short sentence.
+        All important points or events have to be covered by said claims.
+        Your claims needs to be in the following language: {output_language}.
+        Do not include any text apart from the list.
+        Do not add any formatting or text before or after the list.
+        Do not wrap the output in triple backticks (```), or apply any syntax highlighting or markdown formatting.
+        Your response must start with [ and end with ]. It must only contain the list itself, nothing more.
+        The response should be in the following format:
+        [\"claim_1\", \"claim_2\", \"claim_3\"]
+        """,
+            max_output_tokens=1000,
+            temperature=0.1,
+        )
+        contents = [
+            f"""
+        [content of article]
+        {article.content}
+                        """
+        ]
+
+        response_text = await self._make_api_call_with_retry(
+            model="gemini-2.0-flash",
+            contents=contents,
+            config=config,
+            operation_name="generate_claims",
+        )
+
+        logging.info(
+            f"generated {len(response_text)} claims for article content of length"
+            + f" {len(article.content)}"
+        )
+
+        try:
+            output = json.loads(response_text)
+            response = []
+            for clm in output:
+                response.append[Claim(
+                    text=clm["text"],
+                    article_id=article.id
+                )]
+            return response
+        
+        except Exception as error:
+            logging.info(error)
+            return []
+
+
     async def generate_title(
         self,
         summary: str,
@@ -156,3 +221,101 @@ The title needs to be in the following language: {output_language}.
             + f" length {len(summary)}"
         )
         return response_text
+
+    async def generate_aggregated_claims(
+        self,
+        claims: list[Claim],
+        output_language: str = "arabic",
+    ) -> list[AggregatedClaim]:
+        config = types.GenerateContentConfig(
+            system_instruction=f"""
+        You are an assistant responsible of aggregating news happening in Lebanon.
+        Your task is to group given claims and summarize each group concisely in a single claim.
+        You will be given a list of the claims to group. Please generate a summary for each group of claims, while preserving the claim ids
+        and article ids, outputting the aggregated claim's text, the ids of the claims it grouped together and summarized, and the ids of the
+        articles the claims originated from. 
+        Each aggregated claim should capture an important point or event.
+        All related events or claims (cause, effect, problem, solution...) have to be considered as one event (thus grouped together into one 
+        aggregated claim).
+        For the above condition, make sure that the claims grouped are related, and if any claims talk about the same event, add them to the group.
+        Group closely related points into one aggregated claim.
+        Avoid repetition or minor details.
+        Avoid repeating the same event with slightly different wording.
+        Aggregated claims should be concise and not include minor details.
+        All important points or events covered in the claims have to be covered by the aggregated claims.
+        Your aggregated claims needs to be in the following language: {output_language}.
+        Do not include any text apart from the list of aggregated claims.
+        Do not add any formatting or text before or after the list.
+        Do not wrap the output in triple backticks (```), or apply any syntax highlighting or markdown formatting.
+        Your response must start with [ and end with ]. It must only contain the list itself, nothing more.
+        The claim list will be given in json format, each claim having a text, claim id, and article id attribute.
+        Each aggregated claim has to be in json format, with a \"text\" field, an \"article_ids\" list field, and a \"claim_ids\" list field.
+        The article ids and claim ids are taken directly from each claim in the group and added to the respective lists 
+        in the aggregated claim fields.
+        The response should be in the following format:
+        [aggregated_claim_1, aggregated_claim_2, aggregated_claim_3]
+        """,
+            max_output_tokens=5000,
+            temperature=0.1,
+        )
+        clm_ls = []
+        for clm in claims:
+            clm_ls.append(
+                {
+                    'text': clm.text,
+                    'article_id': clm.article_id,
+                    'claim_id': clm.claim_id
+                }
+            )
+        contents = [
+            f"""
+        [claim list]
+        {clm_ls}
+                        """
+        ]
+
+        response_text = await self._make_api_call_with_retry(
+            model="gemini-2.0-flash",
+            contents=contents,
+            config=config,
+            operation_name="generate_aggregated_claims",
+        )
+
+        logging.info(
+            f"generated {len(response_text)} claims for"
+            + f" {len(claims)} claims"
+        )
+
+        try:
+            output = json.loads(response_text)
+            response : list[AggregatedClaim] = []
+            for aggclm in output:
+                response.append(AggregatedClaim.model_validate_json(json.dumps(aggclm)))
+            
+            for aggclm in response:
+                if not set(aggclm.claim_id_list).issubset(set(claim.claim_id for claim in claims)):
+                    logging.info("Function created non-existent claim IDs in the output.\n")
+                    response.remove(aggclm)
+                if not set(aggclm.article_id_list).issubset(set(claim.article_id for claim in claims)):
+                    logging.info("Function created non-existent article IDs in the output.\n")
+                    response.remove(aggclm)
+                    
+            
+            for claim in claims:
+                clm_id_found = False
+                art_id_found = False
+                for aggclm in response:
+                    if claim.claim_id in aggclm.claim_id_list:
+                        clm_id_found = True
+                    if claim.article_id in aggclm.article_id_list:
+                        art_id_found = True
+                if not clm_id_found:
+                    logging.info(f"Claim ID {claim.claim_id} not found in output.\n")
+                if not art_id_found:
+                    logging.info(f"Article ID {claim.article_id} not found in output\n")
+            
+            return response
+        
+        except Exception as error:
+            logging.info(error)
+            return []

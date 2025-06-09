@@ -156,3 +156,48 @@ class AggregatedStory(TimeStampedModel):
 
     class Settings:
         name = "stories"
+
+class Claim(TimeStampedModel):
+    """Model representing a claim mentioned in a news article."""
+    
+    text: str = Field(
+        ...,
+        description = "The claim text itself."
+    )
+    
+    article_id: UUIDstr = Field(
+        ...,
+        description = "ID of the article from which the claim was generated."
+    )
+    
+    claim_id: UUIDstr = Field(
+        default_factory=uuid4,
+        description = "Unique claim identifier."
+    )
+    
+class AggregatedClaim(TimeStampedModel):
+    """Model representing an aggregated claim about an event."""
+    
+    uuid: UUIDstr = Field(
+        default=uuid4,
+        description="Unique aggregated claim identifier."
+    )
+    
+    text: str = Field(
+        ...,
+        description = "The claim text itself."
+    )
+    
+    article_id_list: list[UUIDstr] = Field(
+        ...,
+        description = "List of IDs of the articles from which the source claims were generated."
+    )
+    
+    claim_id_list: list[UUIDstr] = Field(
+        ...,
+        description = "List of IDs of the claims from which the aggregated claim was generated."
+    )
+    
+    
+        
+        
