@@ -9,6 +9,7 @@ import azure.functions as func
 from dotenv import load_dotenv
 from lna_crawlers_new.crawler_runner import CrawlerRunner
 from lna_crawlers_new.crawlers.aljadeed_crawler import AlJadeedCrawler
+from lna_crawlers_new.crawlers.alnahar_crawler import AlnaharCrawler
 from lna_crawlers_new.crawlers.mayadeen_crawler import MayadeenCrawler
 
 is_local = os.environ.get("AZURE_FUNCTIONS_ENVIRONMENT") == "Development"
@@ -37,7 +38,7 @@ async def crawler_function(myTimer: func.TimerRequest) -> None:
         database_username=str(os.environ.get("username_of_db")),
         database_password=str(os.environ.get("password_of_db")),
         mongo_uri_part2=str(os.environ.get("mongo_uri_part2")),
-        crawlers=[MayadeenCrawler(), AlJadeedCrawler()],
+        crawlers=[MayadeenCrawler(), AlJadeedCrawler(), AlnaharCrawler()],
     )
     await crawler.run_and_save()
     logging.info("done with time based crawler")

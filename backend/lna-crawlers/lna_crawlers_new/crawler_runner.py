@@ -1,5 +1,7 @@
 import asyncio
+import logging
 
+from lna_db.db.mongo import init_database
 from lna_db.models.news import Article
 
 from lna_crawlers_new.interface.abstract_crawler import AbstractCrawler
@@ -39,12 +41,20 @@ class CrawlerRunner:
     async def run_and_save(self) -> None:
         # different crawlers are okay to run without max degree of parallelism
         # since they hit different sources
-        await asyncio.gather(
-            *[
-                CrawlerRunner.run_crawler(crawler, save_articles=True)
-                for crawler in self.crawlers
-            ]
-        )
+        try:
+            await init_database(
+                username=self.database_username,
+                password=self.database_password,
+                mongo_uri_part2=self.mongo_uri_part2,
+            )
+            await asyncio.gather(
+                *[
+                    CrawlerRunner.run_crawler(crawler, save_articles=True)
+                    for crawler in self.crawlers
+                ]
+            )
+        except Exception as e:
+            logging.error(e)
 
     @staticmethod
     async def run_crawler(

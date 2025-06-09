@@ -1,15 +1,21 @@
-from asyncio import Task
-from uuid import UUID
-from bs4 import BeautifulSoup
-import httpx
-from lna_crawlers_new.interface.abstract_crawler import AbstractCrawler
-from lna_crawlers_new.utils import create_tasks_with_max_concurrency, normalize_links
-from lna_db.models.news import Language
-from lna_crawlers_new.utils import unify_dates, normalize_links
-from lna_db.models.news import Article
-from lna_crawlers_new.utils import get_language
 import logging
+from asyncio import Task
 from datetime import datetime
+from uuid import UUID
+
+import httpx
+from bs4 import BeautifulSoup, Tag
+from bs4.element import NavigableString
+from lna_db.models.news import Article, Language
+
+from lna_crawlers_new.interface.abstract_crawler import AbstractCrawler
+from lna_crawlers_new.utils import (
+    create_tasks_with_max_concurrency,
+    get_language,
+    normalize_links,
+    unify_dates,
+)
+
 
 class AlnaharCrawler(AbstractCrawler):
     """
@@ -18,106 +24,140 @@ class AlnaharCrawler(AbstractCrawler):
     2) Then manually crawl everything in every category page
     """
 
-    def __init__(self)-> None:
-            self.client =httpx.AsyncClient()
-            self.main_url : str = "https://www.annahar.com"
-            self.src_uuid: UUID = UUID("f67322c8-069c-43a2-9097-6805d56dd436")
-            self.menu_tag: str= "menu"
-            self.news_tag: str = "listingItem"
-            self.article_class: str = "bodyText bodyContentMainParent"
+    def __init__(self) -> None:
+        self.client = httpx.AsyncClient()
+        self.main_url: str = "https://www.annahar.com"
+        self.src_uuid: UUID = UUID("f67322c8-069c-43a2-9097-6805d56dd436")
+        self.menu_tag: str = "menu"
+        self.news_tag: str = "listingItem"
+        self.article_class: str = "bodyText bodyContentMainParent"
 
-    
-    async def get_artcile_tasks(self)->list[Task[Article]]:
+    async def get_artcile_tasks(self) -> list[Task[Article]]:
         """
-        mainly when manually crawling we would get all the menu main pages and scrape from them so that's what we'll do
-        """        
+        mainly when manually crawling we would get all the menu main pages and scrape
+        from them
+        """
         html = await self.client.get(self.main_url, timeout=10, follow_redirects=True)
         soup = BeautifulSoup(html.text, "html.parser")
 
         menu_tags = soup.find("div", class_=self.menu_tag)
+        if not menu_tags or not isinstance(menu_tags, Tag):
+            return []
 
-        category_links = menu_tags.find_all("a", href=True) # type: ignore
+        category_links = menu_tags.find_all("a", href=True)
+        if not category_links:
+            return []
 
-        main_pages_to_scrape = normalize_links(self.main_url, category_links)
-        
+        # Convert ResultSet to list[Tag] for type safety
+        tag_links = [link for link in category_links if isinstance(link, Tag)]
+        main_pages_to_scrape = normalize_links(self.main_url, tag_links)
+
         article_tasks: list[Task[Article]] = []
-        articles: list[Task[list[Task[Article]]]] = create_tasks_with_max_concurrency(max_concurrency=3, *[self.article_tasks_for_each_main_page(url) for url in main_pages_to_scrape])
+        articles: list[Task[list[Task[Article]]]] = create_tasks_with_max_concurrency(
+            max_concurrency=3,
+            *[
+                self.article_tasks_for_each_main_page(url)
+                for url in main_pages_to_scrape
+            ],
+        )
 
         for task in articles:
             article_tasks.extend(await task)
 
         return article_tasks
-    
 
-    async def article_tasks_for_each_main_page(self, url: str)->list[Task[Article]]:
-        main_page_response = await self.client.get(url, timeout=40, follow_redirects=True)
+    async def article_tasks_for_each_main_page(self, url: str) -> list[Task[Article]]:
+        main_page_response = await self.client.get(
+            url, timeout=40, follow_redirects=True
+        )
         main_page_content = main_page_response.text
-            
+
         article_tasks = await self.get_article_tasks_main_page_html(main_page_content)
         return article_tasks
 
-
-    async def get_article_tasks_main_page_html(self, html: str)-> list[Task[Article]]:
+    async def get_article_tasks_main_page_html(self, html: str) -> list[Task[Article]]:
         soup = BeautifulSoup(html, "html.parser")
 
-        articles = soup.find_all("div", class_=self.news_tag) #now news has all news that are available on the main page
-        
+        articles = soup.find_all(
+            "div", class_=self.news_tag
+        )  # now news has all news that are available on the main page
+
         article_tasks: list[Task[Article]] = create_tasks_with_max_concurrency(
-            max_concurrency= 3, *[self.get_article(article) for article in articles if article]
+            max_concurrency=3,
+            *[
+                self.get_article(article)
+                for article in articles
+                if isinstance(article, Tag)
+            ],
         )
 
         return article_tasks
 
-
-    async def get_article(self, tag) -> Article:
-
+    async def get_article(self, tag: Tag) -> Article:
         try:
-            date = tag.find("div", class_="listingDate").contents[-1]  # .contents will take the content of the direct children of this div as alist
-            date = unify_dates(date.strip())
-        except:
+            date_div = tag.find("div", class_="listingDate")
+            if date_div and isinstance(date_div, Tag) and date_div.contents:
+                date_content = date_div.contents[-1]
+                if isinstance(date_content, (NavigableString, str)):
+                    date = unify_dates(date_content.strip())
+                else:
+                    date = datetime.now()
+            else:
+                date = datetime.now()
+        except Exception as _:
             date = datetime.now()
 
-        title = tag.find("div", class_="listingTitle")
+        title_div = tag.find("div", class_="listingTitle")
+        if not title_div or not isinstance(title_div, Tag):
+            raise ValueError("Title div not found")
 
-        link = title.find("a", href=True)
+        link = title_div.find("a", href=True)
+        if not link or not isinstance(link, Tag):
+            raise ValueError("Link not found or invalid")
+
         scrape_link = "no link available"
-
-        if self.main_url not in link['href']:
-            scrape_link = str(self.main_url + link ['href'])
-        else:
-            scrape_link = str(link["href"])
+        href = link.get("href")
+        if href and isinstance(href, str):
+            if self.main_url not in href:
+                scrape_link = str(self.main_url + href)
+            else:
+                scrape_link = href
 
         content, lang = await self.fetch_content(scrape_link)
 
         try:
-            image: str = tag.find("img").get('src')
-            if not image:
-                image ="no image available"
-        except:
+            img_tag = tag.find("img")
+            if img_tag and isinstance(img_tag, Tag):
+                image = img_tag.get("src", "no image available")
+                if not isinstance(image, str):
+                    image = "no image available"
+            else:
+                image = "no image available"
+        except Exception as _:
             image = "no image available"
 
         article = Article(
             source_id=self.src_uuid,
-            title=title.text,
+            title=title_div.text if title_div else "No title",
             content=content,
-            url= scrape_link,
+            url=scrape_link,
             publish_date=date,
             language=lang,
-            image_url= image,
+            image_url=image,
             crawler=self.__class__.__name__,
         )
         return article
 
-
-    async def fetch_content(self, link: str)->tuple:
+    async def fetch_content(self, link: str) -> tuple[str, Language]:
         text = "no content available"
         try:
-            html = await self.client.get(link, timeout= 30, follow_redirects=True)
-            soup =  BeautifulSoup(html.text, "html.parser")
-            content = soup.find("div", class_= self.article_class)
-            if content : text = str(content.text)
+            html = await self.client.get(link, timeout=30, follow_redirects=True)
+            soup = BeautifulSoup(html.text, "html.parser")
+            content = soup.find("div", class_=self.article_class)
+            if content and isinstance(content, Tag):
+                text = str(content.text)
             language: Language = get_language(text)
             return text, language
-        except:
+        except Exception as _:
             logging.info("unattainable article")
             return text, Language.UNKNOWN
