@@ -1,13 +1,13 @@
-/* FilterSidebar.css */
+/* ==== Desktop Styling (your original CSS) ==== */
 
 /* 1) Sidebar container */
 .fs-sidebar {
   position: fixed;
   top: 64px;                        /* start below your header */
   left: 0;
-  height: calc(100vh - 64px);       /* fill the rest of the viewport */
+  height: calc(100vh - 64px);
   width: 60px;                      /* collapsed width */
-  overflow: visible;                /* allow dropdown to overflow */
+  overflow: visible;
   background: #1E1E2F;
   color: white;
   border-right: 1px solid #333;
@@ -29,29 +29,24 @@
   padding: 12px;
   width: 100%;
   box-sizing: border-box;
-
-  /* round the right edge to match panel rounding */
   border-top-right-radius: 16px;
   border-bottom-right-radius: 16px;
 }
 
 /* 4) Panel content (initially hidden) */
 .fs-content {
-  margin-top: 0;                    
+  margin-top: 0;
   padding: 16px;
   background: white;
   color: #333;
-  height: calc(100% - 48px);        
+  height: calc(100% - 48px);
   box-sizing: border-box;
-
-  /* thick blue border + rounded corners */
   border: 3px solid #1E1E2F !important;
   border-radius: 16px;
-
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease 0.1s;
-  overflow: visible;                
+  overflow: visible;
 }
 .fs-sidebar.open .fs-content {
   opacity: 1;
@@ -77,8 +72,6 @@
   gap: 8px;
   margin-bottom: 16px;
 }
-
-/* 7) Mode toggle styling (smaller, tighter) */
 .fs-mode-group .MuiToggleButton-root {
   flex: 1;
   padding: 4px 12px;
@@ -97,18 +90,18 @@
   color: white;
 }
 
-/* 8) Prevent chip overflow in Autocomplete */
+/* 7) Prevent chip overflow in Autocomplete */
 .fs-content .MuiAutocomplete-inputRoot {
   white-space: normal;
 }
 
-/* 9) Lift the Autocomplete popper above everything */
+/* 8) Lift the Autocomplete popper above everything */
 .MuiAutocomplete-popper {
   position: absolute !important;
   z-index: 3000 !important;
 }
 
-/* 10) Autocomplete outline and label color */
+/* 9) Autocomplete outline and label color */
 .fs-content .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline {
   border-color: #1E1E2F !important;
 }
@@ -116,12 +109,12 @@
   color: #1E1E2F !important;
 }
 
-/* 11) Dropdown arrow in Autocomplete */
+/* 10) Dropdown arrow in Autocomplete */
 .fs-content .MuiAutocomplete-popupIndicator svg {
   color: #1E1E2F !important;
 }
 
-/* 12) “Apply” button now dark-blue fill */
+/* 11) “Apply” button now dark‐blue fill */
 .fs-content .MuiButton-contained {
   background-color: #1E1E2F !important;
   color: white !important;
@@ -133,7 +126,7 @@
   transform: translateY(-2px);
 }
 
-/* 13) “Clear” button border/text also dark-blue */
+/* 12) “Clear” button border/text also dark‐blue */
 .fs-content .MuiButton-outlined {
   border-color: #1E1E2F !important;
   color: #1E1E2F !important;
@@ -143,3 +136,156 @@
   background: rgba(30, 30, 47, 0.1) !important;
   transform: translateY(-2px);
 }
+
+
+@media (max-width: 600px) {
+  .fs-sidebar {
+    top: auto;                   
+    bottom: 0;                            
+    left: 0;
+    width: 100%;                         
+    height: 60px;                         
+    border-right: none;                 
+    border-top: 1px solid #333;          
+    border-radius: 16px 16px 0 0;         
+    transition: height 0.3s ease, width 0.3s ease;
+    overflow: visible;
+  }
+
+  .fs-sidebar.open {
+    width: 100%;
+    height: 300px;                     
+  }
+
+  .fs-handle {
+    position: relative;
+    z-index: 2100;                       
+    background: #1E1E2F;
+    border-top: 1px solid #333;
+    border-radius: 16px 16px 0 0;
+    margin-bottom: -1px;                 
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 12px;                        
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .fs-content {
+    position: absolute;
+    bottom: 60px;                        
+    left: 0;
+    width: 100%;
+    height: calc(100% - 60px);            
+    padding: 4px;                         
+    background: white;
+    color: #333;
+    box-sizing: border-box;
+    border: 3px solid #1E1E2F !important;
+    border-radius: 16px 16px 0 0;         
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease 0.1s;
+    overflow: auto;                       
+    z-index: 2000;
+  }
+  .fs-sidebar.open .fs-content {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .fs-header {
+    display: flex;
+    justify-content: center;              
+    align-items: center;
+    gap: 3px;                              
+    margin-bottom: 8px;                    
+  }
+  .fs-header-text {
+    font-size: 0.75rem;                  
+    color: #1E1E2F;
+    font-weight: 500;
+  }
+
+  /* 6) Compact mode‐toggle buttons: stack vertically & fill width */
+  .fs-mode-group {
+    display: flex;
+    flex-direction: column;                /* stack “None / All / Any” */
+    gap: 4px;                              /* smaller gap between toggles */
+    margin-bottom: 8px;                    /* reduced space below toggles */
+  }
+  .fs-mode-group .MuiToggleButton-root {
+    width: 100%;                           /* full‐width toggle */
+    padding: 4px 8px;                      /* smaller padding */
+    font-size: 0.75rem;                    /* smaller text */
+    border: 1px solid #1E1E2F !important;
+    border-radius: 20px !important;
+    text-transform: none;
+    color: #1E1E2F;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .fs-mode-group .MuiToggleButton-root:hover {
+    background: rgba(30, 30, 47, 0.1);
+  }
+  .fs-mode-group .MuiToggleButton-root.Mui-selected {
+    background: #1E1E2F !important;
+    color: white;
+  }
+
+  /* 7) Make each Autocomplete dropdown full width, with smaller margins */
+  .fs-content .MuiAutocomplete-root {
+    width: 100% !important;
+    margin-bottom: 8px;                    /* smaller gap between fields */
+  }
+  .fs-content .MuiAutocomplete-inputRoot {
+    white-space: normal;
+  }
+  .fs-content .MuiAutocomplete-popupIndicator svg {
+    color: #1E1E2F !important;
+  }
+
+  /* 8) Compact the Autocomplete input text, label, and outline */
+  .fs-content .MuiInputBase-input {
+    font-size: 0.875rem;                   /* slightly smaller input text */
+    padding: 6px 8px;                      /* tighter input padding */
+  }
+  .fs-content .MuiInputLabel-root {
+    font-size: 0.85rem;                    /* smaller label */
+    color: #1E1E2F !important;
+  }
+  .fs-content .MuiOutlinedInput-notchedOutline {
+    border-color: #1E1E2F !important;
+    border-width: 1px !important;          /* thinner outline */
+  }
+
+  /* 9) Compact “Clear” and “Apply” buttons: stack vertically, fill width */
+  .fs-content .MuiButton-root {
+    width: 100% !important;                /* each button spans full width */
+    margin-bottom: 6px;                    /* smaller gap between buttons */
+    padding: 6px 0;                        /* reduce top/bottom padding */
+    font-size: 0.75rem;                    /* smaller text */
+    min-height: auto;                      /* allow buttons to collapse in height */
+    box-shadow: none;                      /* optional: remove shadow for even slimmer look */
+  }
+  .fs-content .MuiButton-root:last-of-type {
+    margin-bottom: 0;
+  }
+
+  /* 10) If you have FormControl / helper text inside, make them compact */
+  .fs-content .MuiFormControl-root {
+    width: 100% !important;
+    margin-bottom: 8px;                    /* smaller spacing */
+  }
+  .fs-content .MuiFormHelperText-root {
+    font-size: 0.7rem;
+    margin-top: 2px;
+    margin-bottom: 4px;
+  }
+
+  /* 11) Wrap any inner flex or grid containers (e.g., MUI Stack or Grid) */
+  .fs-content .MuiStack-root,
+  .fs-content .MuiGrid-root {
+    flex-wrap: wrap;
+  }
+}
+
