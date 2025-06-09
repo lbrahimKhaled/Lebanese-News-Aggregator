@@ -5,7 +5,15 @@ from beanie import init_beanie
 from lna_db.db.db import (
     initialize,  # Import your initialize function  # Import your initialize function
 )
-from lna_db.models.news import AggregatedStory, Article, Source, User, UserPreferences
+from lna_db.models.news import (
+    AggregatedClaim,
+    AggregatedStory,
+    Article,
+    Claim,
+    Source,
+    User,
+    UserPreferences,
+)
 
 if TYPE_CHECKING:
     from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -26,7 +34,15 @@ async def init_database(
     )
     db: AsyncIOMotorDatabase = async_client[DATABASE_NAME]
 
-    models = [User, Source, Article, AggregatedStory, UserPreferences]
+    models = [
+        User,
+        Source,
+        Article,
+        AggregatedStory,
+        UserPreferences,
+        Claim,
+        AggregatedClaim,
+    ]
 
     await init_beanie(
         database=db,

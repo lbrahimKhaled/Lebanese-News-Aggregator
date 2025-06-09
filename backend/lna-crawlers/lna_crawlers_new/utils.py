@@ -1,10 +1,10 @@
 import asyncio
 from asyncio import Semaphore, Task
 from collections.abc import Coroutine
+from datetime import UTC, datetime
 from typing import TypeVar
-import bs4
-from datetime import datetime, UTC
 
+import bs4
 from lna_db.core.types import Language
 
 T = TypeVar("T")
@@ -30,9 +30,10 @@ def create_tasks_with_max_concurrency(
 def normalize_links(main_url: str, list_urls: list[bs4.element.Tag]) -> list[str]:
     return_urls: list[str] = []
     for link in list_urls:
-        if main_url not in str(link['href']):
-            return_urls.append(main_url + str(link['href']))  
+        if main_url not in str(link["href"]):
+            return_urls.append(main_url + str(link["href"]))
     return return_urls
+
 
 def unify_dates(date_i: str) -> datetime:
     """
@@ -68,7 +69,7 @@ def unify_dates(date_i: str) -> datetime:
             tzinfo=UTC,
         )  # hours and minutes are not available
         return date
-    
+
     try:
         day_month_year = date_i.split("|")[0].split(":")
         hour_minute = date_i.split("|")[1]
@@ -82,10 +83,10 @@ def unify_dates(date_i: str) -> datetime:
             tzinfo=UTC,
         )
         return date
-    
+
     except:
         return datetime.now()
-    
+
 
 def get_language(content: str) -> Language:
     # Common words in English articles
