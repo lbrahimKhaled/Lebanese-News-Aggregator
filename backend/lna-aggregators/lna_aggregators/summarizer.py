@@ -173,13 +173,15 @@ class Summarizer:
 
         try:
             output = json.loads(response_text)
-            logging.info(
-                f"generated {len(output)} claims for article content of length"
-                + f" {len(article.content)}"
-            )
             response = []
             for clm in output:
-                response.append(Claim(text=clm, article_id=article.uuid))
+                response.append(
+                    Claim(
+                        text=clm,
+                        article_id=article.uuid,
+                        publish_date=article.publish_date,
+                    )
+                )
             return response
 
         except Exception:
@@ -223,6 +225,9 @@ The title needs to be in the following language: {output_language}.
         claims: list[Claim],
         output_language: str = "arabic",
     ) -> list[AggregatedClaim]:
+        if len(claims) == 0:
+            return []
+
         config = types.GenerateContentConfig(
             system_instruction=f"""
         You are an assistant responsible of aggregating news happening in Lebanon.
@@ -258,7 +263,7 @@ The title needs to be in the following language: {output_language}.
                 {
                     "text": clm.text,
                     "article_id": clm.article_id,
-                    "claim_id": clm.claim_id,
+                    "claim_id": clm.uuid,
                 }
             )
         contents = [
@@ -275,14 +280,10 @@ The title needs to be in the following language: {output_language}.
             operation_name="generate_aggregated_claims",
         )
 
-        logging.info(
-            f"generated {len(response_text)} claims for" + f" {len(claims)} claims"
-        )
-
         try:
             output = json.loads(response_text)
             response: list[AggregatedClaim] = []
-            claim_ids = set(claim.claim_id for claim in claims)
+            claim_ids = set(claim.uuid for claim in claims)
             article_ids = set(claim.article_id for claim in claims)
             for aggclm in output:
                 aggregated_claim = AggregatedClaim.model_validate_json(
@@ -308,12 +309,12 @@ The title needs to be in the following language: {output_language}.
                 clm_id_found = False
                 art_id_found = False
                 for aggclm in response:
-                    if claim.claim_id in aggclm.claim_ids:
+                    if claim.uuid in aggclm.claim_ids:
                         clm_id_found = True
                     if claim.article_id in aggclm.article_ids:
                         art_id_found = True
                 if not clm_id_found:
-                    logging.info(f"Claim ID {claim.claim_id} not found in output.\n")
+                    logging.info(f"Claim ID {claim.uuid} not found in output.\n")
                 if not art_id_found:
                     logging.info(f"Article ID {claim.article_id} not found in output\n")
 

@@ -167,8 +167,16 @@ class Claim(TimeStampedModel):
         ..., description="ID of the article from which the claim was generated."
     )
 
-    claim_id: UUIDstr = Field(
-        default_factory=uuid4, description="Unique claim identifier."
+    uuid: UUIDstr = Field(default_factory=uuid4, description="Unique claim identifier.")
+
+    publish_date: datetime = Field(
+        ...,
+        description="Publish date of the claim, same as the corresponding article",
+    )
+
+    aggregated_claim_id: UUIDstr | None = Field(
+        default=None,
+        description="The corresponding aggregated claim id if any",
     )
 
     class Config:

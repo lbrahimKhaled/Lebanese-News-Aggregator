@@ -14,7 +14,7 @@ bp = func.Blueprint()
 
 
 @bp.timer_trigger(
-    schedule="0 */30 * * * *",
+    schedule="0 10/30 * * * *",
     arg_name="myTimer",
     run_on_startup=is_local,  # Only run on startup in local environment
     use_monitor=False,
