@@ -1,6 +1,7 @@
 import logging
 from asyncio import Task
 from datetime import datetime
+from typing import Optional
 from uuid import UUID
 
 import httpx
@@ -15,8 +16,6 @@ from lna_crawlers_new.utils import (
     normalize_links,
     unify_dates,
 )
-
-logger = logging.getLogger(__name__)
 
 
 class AlnaharCrawler(AbstractCrawler):
@@ -34,7 +33,7 @@ class AlnaharCrawler(AbstractCrawler):
         self.news_tag: str = "listingItem"
         self.article_class: str = "bodyText bodyContentMainParent"
 
-    async def get_artcile_tasks(self) -> list[Task[Article]]:
+    async def get_artcile_tasks(self) -> list[Task[Optional[Article]]]:
         """
         mainly when manually crawling we would get all the menu main pages and scrape
         from them
@@ -47,20 +46,20 @@ class AlnaharCrawler(AbstractCrawler):
 
             menu_tags = soup.find("div", class_=self.menu_tag)
             if not menu_tags or not isinstance(menu_tags, Tag):
-                logger.warning("No menu tags found on main page")
+                logging.warning("No menu tags found on main page")
                 return []
 
             category_links = menu_tags.find_all("a", href=True)
             if not category_links:
-                logger.warning("No category links found in menu")
+                logging.warning("No category links found in menu")
                 return []
 
             # Convert ResultSet to list[Tag] for type safety
             tag_links = [link for link in category_links if isinstance(link, Tag)]
             main_pages_to_scrape = normalize_links(self.main_url, tag_links)
 
-            article_tasks: list[Task[Article]] = []
-            articles: list[Task[list[Task[Article]]]] = (
+            article_tasks: list[Task[Optional[Article]]] = []
+            articles: list[Task[list[Task[Optional[Article]]]]] = (
                 create_tasks_with_max_concurrency(
                     max_concurrency=3,
                     *[
@@ -74,15 +73,17 @@ class AlnaharCrawler(AbstractCrawler):
                 try:
                     article_tasks.extend(await task)
                 except Exception as e:
-                    logger.exception(f"Failed to process main page task: {str(e)}")
+                    logging.exception(f"Failed to process main page task: {str(e)}")
                     continue
 
             return article_tasks
         except Exception as e:
-            logger.exception(f"Failed to get article tasks: {str(e)}")
+            logging.exception(f"Failed to get article tasks: {str(e)}")
             return []
 
-    async def article_tasks_for_each_main_page(self, url: str) -> list[Task[Article]]:
+    async def article_tasks_for_each_main_page(
+        self, url: str
+    ) -> list[Task[Optional[Article]]]:
         try:
             main_page_response = await self.client.get(
                 url, timeout=40, follow_redirects=True
@@ -94,10 +95,12 @@ class AlnaharCrawler(AbstractCrawler):
             )
             return article_tasks
         except Exception as e:
-            logger.exception(f"Failed to process main page {url}: {str(e)}")
+            logging.exception(f"Failed to process main page {url}: {str(e)}")
             return []
 
-    async def get_article_tasks_main_page_html(self, html: str) -> list[Task[Article]]:
+    async def get_article_tasks_main_page_html(
+        self, html: str
+    ) -> list[Task[Optional[Article]]]:
         try:
             soup = BeautifulSoup(html, "html.parser")
 
@@ -105,18 +108,29 @@ class AlnaharCrawler(AbstractCrawler):
                 "div", class_=self.news_tag
             )  # now news has all news that are available on the main page
 
-            article_tasks: list[Task[Article]] = create_tasks_with_max_concurrency(
-                max_concurrency=3,
-                *[
-                    self.get_article(article)
-                    for article in articles
-                    if isinstance(article, Tag)
-                ],
+            async def safe_get_article(article: Tag) -> Optional[Article]:
+                try:
+                    return await self.get_article(article)
+                except Exception as e:
+                    logging.exception(
+                        f"Failed to process article '{article}': {str(e)}"
+                    )
+                    return None
+
+            article_tasks: list[Task[Optional[Article]]] = (
+                create_tasks_with_max_concurrency(
+                    max_concurrency=3,
+                    *[
+                        safe_get_article(article)
+                        for article in articles
+                        if isinstance(article, Tag)
+                    ],
+                )
             )
 
             return article_tasks
         except Exception as e:
-            logger.exception(f"Failed to process main page HTML: {str(e)}")
+            logging.exception(f"Failed to process main page HTML: {str(e)}")
             return []
 
     async def get_article(self, tag: Tag) -> Article:
@@ -131,7 +145,7 @@ class AlnaharCrawler(AbstractCrawler):
             else:
                 date = datetime.now()
         except Exception as e:
-            logger.warning(f"Failed to parse date, using current time: {str(e)}")
+            logging.warning(f"Failed to parse date, using current time: {str(e)}")
             date = datetime.now()
 
         try:
@@ -162,7 +176,7 @@ class AlnaharCrawler(AbstractCrawler):
                 else:
                     image = "no image available"
             except Exception as e:
-                logger.warning(f"Failed to get image URL: {str(e)}")
+                logging.warning(f"Failed to get image URL: {str(e)}")
                 image = "no image available"
 
             article = Article(
@@ -177,7 +191,7 @@ class AlnaharCrawler(AbstractCrawler):
             )
             return article
         except Exception as e:
-            logger.exception(f"Failed to process article: {str(e)}")
+            logging.exception(f"Failed to process article: {str(e)}")
             raise
 
     async def fetch_content(self, link: str) -> tuple[str, Language]:
@@ -191,5 +205,5 @@ class AlnaharCrawler(AbstractCrawler):
             language: Language = get_language(text)
             return text, language
         except Exception as e:
-            logger.exception(f"Failed to fetch content from {link}: {str(e)}")
+            logging.exception(f"Failed to fetch content from {link}: {str(e)}")
             return text, Language.UNKNOWN

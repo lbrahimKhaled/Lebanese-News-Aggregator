@@ -3,6 +3,7 @@ from abc import abstractmethod
 from asyncio import Task
 from datetime import datetime
 from email.utils import parsedate_to_datetime
+from typing import Optional
 from uuid import UUID
 
 import feedparser
@@ -76,7 +77,7 @@ class RssCrawler(AbstractCrawler):
 
         return ""
 
-    async def get_artcile_tasks(self) -> list[Task[Article]]:
+    async def get_artcile_tasks(self) -> list[Task[Optional[Article]]]:
         resp = await self.client.get(self.feed_url)
         resp.raise_for_status()
         article_tasks = await self.get_article_tasks_from_response(
@@ -86,7 +87,7 @@ class RssCrawler(AbstractCrawler):
 
     async def get_article_tasks_from_response(
         self, rss_response: str
-    ) -> list[Task[Article]]:
+    ) -> list[Task[Optional[Article]]]:
         feed = feedparser.parse(rss_response)
         logging.info(
             f"feed parser fetched {len(feed.entries)} entries for url {self.feed_url}"
@@ -96,8 +97,17 @@ class RssCrawler(AbstractCrawler):
         if self.max_entries_to_process is not None:
             entries = entries[: self.max_entries_to_process]
 
-        article_tasks: list[Task[Article]] = create_tasks_with_max_concurrency(
-            max_concurrency=3, *[self.get_article(entry) for entry in entries]
+        async def safe_get_article(entry: FeedParserDict) -> Optional[Article]:
+            try:
+                return await self.get_article(entry)
+            except Exception as e:
+                logging.exception(f"Failed to process article '{entry}': {str(e)}")
+                return None
+
+        article_tasks: list[Task[Optional[Article]]] = (
+            create_tasks_with_max_concurrency(
+                max_concurrency=3, *[safe_get_article(entry) for entry in entries]
+            )
         )
 
         return article_tasks

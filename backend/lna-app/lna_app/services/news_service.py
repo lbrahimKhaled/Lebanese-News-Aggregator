@@ -384,7 +384,7 @@ async def get_aggregated_claims(
                         id=article.uuid,
                         url=article.url,
                         source_name=source.name
-                        if source
+                        if source is not None
                         else article.url.split("/")[2],
                         source_url=source.url if source is not None else None,
                         publish_date=article.publish_date,

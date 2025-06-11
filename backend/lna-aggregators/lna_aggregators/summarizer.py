@@ -179,6 +179,7 @@ class Summarizer:
                     Claim(
                         text=clm,
                         article_id=article.uuid,
+                        source_id=article.source_id,
                         publish_date=article.publish_date,
                     )
                 )

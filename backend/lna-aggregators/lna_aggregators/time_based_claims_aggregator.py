@@ -1,6 +1,7 @@
 import logging
 from datetime import datetime, timedelta
 
+from beanie.operators import In
 from lna_db.db.mongo import init_database
 from lna_db.models.news import Article, Claim
 
@@ -48,7 +49,7 @@ class TimeBasedClaimsAggregator(AbstractAggregator):
 
             # Get all articles referenced by these claims
             article_ids = list(set(claim.article_id for claim in claims_in_range))
-            articles = await Article.find(Article.uuid.in_(article_ids)).to_list()
+            articles = await Article.find(In(Article.uuid, article_ids)).to_list()
             article_id_to_article = {article.uuid: article for article in articles}
 
             summarizer = Summarizer()
@@ -59,7 +60,7 @@ class TimeBasedClaimsAggregator(AbstractAggregator):
                 else:
                     article_id_to_claims[claim.article_id].append(claim)
 
-            batches = [[]]
+            batches: list[list[Claim]] = [[]]
             for k, grp in article_id_to_claims.items():
                 if len(batches[-1]) + len(grp) < 50:
                     batches[-1].extend(grp)

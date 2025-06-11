@@ -97,6 +97,8 @@ class CrawlerRunner:
             article_tasks = await crawler.get_artcile_tasks()
             for article_task in asyncio.as_completed(article_tasks):
                 article = await article_task
+                if article is None:
+                    continue
                 # skip existing articles.
                 existing_article = await Article.find_one(Article.url == article.url)
                 if existing_article is None:
@@ -108,8 +110,8 @@ class CrawlerRunner:
                     article = existing_article
                 articles.append(article)
             logging.info(
-                f"""done running {crawler.__class__.__name__}
-                found {len(articles)} articles with {new_articles} new ones"""
+                f"done running {crawler.__class__.__name__} "
+                f"found {len(articles)} articles with {new_articles} new ones"
             )
         except Exception:
             logging.exception(f"failed running {crawler.__class__.__name__}")
@@ -129,5 +131,7 @@ class CrawlerRunner:
                 for claim in claims:
                     await claim.save()
         except Exception:
-            logging.exception("runner failed to generate claims")
+            logging.exception(
+                f"runner failed to generate claims for artcile with id {article.uuid}"
+            )
         return claims
