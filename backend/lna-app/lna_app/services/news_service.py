@@ -7,6 +7,11 @@ from beanie import SortDirection
 from beanie.operators import And
 from lna_db.core.types import Language, UUIDstr
 from lna_db.models.news import (
+    AggregatedClaim,
+    AggregatedStory,
+    UserPreferences,
+)
+from lna_db.models.news import (
     AggregatedStory as DbAggregatedStory,
 )
 from lna_db.models.news import (
@@ -18,16 +23,13 @@ from lna_db.models.news import (
 from lna_db.models.news import (
     User as DbUser,
 )
-from lna_db.models.news import (
-    UserPreferences,
-)
 
 from lna_app.latency_utils import timeit
 from lna_app.schema.schema import (
-    AggregatedStory,
     AggregatedStoryCreate,
     Article,
     ArticleCreate,
+    EnrichedAggregatedClaim,
     EnrichedArticle,
     EnrichedStory,
     FilteringType,
@@ -232,12 +234,17 @@ async def get_enriched_stories(
         enriched_articles = []
         for article in articles:
             if article.source_id in source_id_to_source:
+                source = source_id_to_source[article.source_id]
                 enriched_articles.append(
                     EnrichedArticle(
                         id=article.uuid,
                         url=article.url,
-                        source_name=source_id_to_source[article.source_id].name,
-                        source_url=source_id_to_source[article.source_id].url,
+                        source_name=source.name
+                        if source
+                        else article.url.split("/")[2],
+                        source_url=source.url if source else None,
+                        publish_date=article.publish_date,
+                        title=article.title,
                     )
                 )
         enriched_stories.append(
@@ -301,3 +308,95 @@ async def cluster_articles_into_stories_by_date(
         )
         range_begin += timedelta(hours=duration)
         await create_aggregated_story(story)
+
+
+async def get_aggregated_claims(
+    cutoff_date: datetime,
+    offset: int = 0,
+    page_size: int = 10,
+    sources_filter: Optional[StringFilter] = None,
+    search_query: str = "",
+) -> list[EnrichedAggregatedClaim]:
+    """
+    Get aggregated claims with optional filtering.
+
+    Args:
+        cutoff_date: Return claims published before this timestamp
+        offset: Skip this many filtered claims
+        page_size: Return exactly this many filtered claims
+        sources_filter: Optional filter for source names
+        search_query: Optional search term to look for in claim text
+
+    Returns:
+        List of enriched aggregated claims matching the filters
+    """
+    # Start with base query
+    query = AggregatedClaim.find(AggregatedClaim.created_at <= cutoff_date)
+
+    # Apply source filtering if provided
+    if sources_filter and sources_filter.strings:
+        if sources_filter.filtering_type == "contains_any":
+            query = query.find({"source_ids": {"$in": sources_filter.strings}})
+        elif sources_filter.filtering_type == "contains_all":
+            # For contains_all, we need to ensure all source_ids are present
+            for source_id in sources_filter.strings:
+                query = query.find({"source_ids": source_id})
+        elif sources_filter.filtering_type == "contains_none":
+            query = query.find({"source_ids": {"$nin": sources_filter.strings}})
+
+    # Apply text search if provided
+    if search_query:
+        query = query.find({"text": {"$regex": search_query, "$options": "i"}})
+
+    # Apply pagination
+    query = query.skip(offset).limit(page_size)
+
+    # Execute query and get claims
+    db_claims = await query.to_list()
+
+    # Get all article IDs from the claims
+    article_ids = []
+    for claim in db_claims:
+        article_ids.extend(claim.article_ids)
+    article_ids = list(set(article_ids))
+
+    # Fetch all articles
+    articles = await DbArticle.find({"uuid": {"$in": article_ids}}).to_list()
+    article_map = {article.uuid: article for article in articles}
+
+    # Get all source IDs from the articles
+    source_ids = list(set(article.source_id for article in articles))
+
+    # Fetch all sources
+    sources = await DbSource.find({"uuid": {"$in": source_ids}}).to_list()
+    source_map = {source.uuid: source for source in sources}
+
+    # Create enriched claims
+    enriched_claims = []
+    for claim in db_claims:
+        enriched_articles = []
+        for article_id in claim.article_ids:
+            if article_id in article_map:
+                article = article_map[article_id]
+                source = source_map.get(article.source_id)
+                enriched_articles.append(
+                    EnrichedArticle(
+                        id=article.uuid,
+                        url=article.url,
+                        source_name=source.name
+                        if source
+                        else article.url.split("/")[2],
+                        source_url=source.url if source is not None else None,
+                        publish_date=article.publish_date,
+                        title=article.title,
+                    )
+                )
+
+        enriched_claims.append(
+            EnrichedAggregatedClaim(
+                **claim.model_dump(),
+                articles=enriched_articles,
+            )
+        )
+
+    return enriched_claims

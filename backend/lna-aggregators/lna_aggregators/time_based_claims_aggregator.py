@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timedelta
 
 from lna_db.db.mongo import init_database
-from lna_db.models.news import Claim
+from lna_db.models.news import Article, Claim
 
 from lna_aggregators.aggregator import AbstractAggregator
 from lna_aggregators.summarizer import Summarizer
@@ -46,13 +46,18 @@ class TimeBasedClaimsAggregator(AbstractAggregator):
                 f"found {len(claims_in_range)} claims. {start_time=}, {end_time=}"
             )
 
+            # Get all articles referenced by these claims
+            article_ids = list(set(claim.article_id for claim in claims_in_range))
+            articles = await Article.find(Article.uuid.in_(article_ids)).to_list()
+            article_id_to_article = {article.uuid: article for article in articles}
+
             summarizer = Summarizer()
             article_id_to_claims: dict[str, list[Claim]] = {}
             for claim in claims_in_range:
-                if claim.uuid not in article_id_to_claims:
-                    article_id_to_claims[claim.uuid] = [claim]
+                if claim.article_id not in article_id_to_claims:
+                    article_id_to_claims[claim.article_id] = [claim]
                 else:
-                    article_id_to_claims[claim.uuid].append(claim)
+                    article_id_to_claims[claim.article_id].append(claim)
 
             batches = [[]]
             for k, grp in article_id_to_claims.items():
@@ -69,6 +74,26 @@ class TimeBasedClaimsAggregator(AbstractAggregator):
                 )
 
                 for agg_claim in aggregated_claims:
+                    # Set aggregator name
+                    agg_claim.aggregator = self.aggregator
+
+                    # Set source_ids from the articles
+                    agg_claim.source_ids = list(
+                        set(
+                            article_id_to_article[claim.article_id].source_id
+                            for claim in batch
+                            if claim.article_id in article_id_to_article
+                        )
+                    )
+
+                    # Set image_url from the first article that has one
+                    for claim in batch:
+                        if claim.article_id in article_id_to_article:
+                            article = article_id_to_article[claim.article_id]
+                            if article.image_url:
+                                agg_claim.image_url = article.image_url
+                                break
+
                     # save new aggregated claims
                     await agg_claim.save()
                     for claim_id in agg_claim.claim_ids:

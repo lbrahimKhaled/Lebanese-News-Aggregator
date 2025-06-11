@@ -200,7 +200,6 @@ class AggregatedStoryCreate(BaseModel):
     )
 
 
-
 class TimeBasedClusteringRequest(BaseModel):
     """
     Schema for time-based clustering request parameters.
@@ -234,38 +233,29 @@ class FilteringType(str, Enum):
 class StringFilter(BaseModel):
     filtering_type: FilteringType
     strings: list[str]
-    search_query: Optional[str] = Field(
-        default="",
-        description="Search term to look for in story title or summary",
-    )
 
 
 # --- Updated Request Model for Stories Filtering ---
 class StoryFilterRequest(BaseModel):
-    cuttof_date: datetime = Field(
+    """Request model for filtering stories with various criteria."""
+
+    cutoff_date: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
-        description="this is the cutoff date. the api will return stories with "
-        "publish date earlier than date.",
+        description=(
+            "Cutoff date. The API will return stories with publish date earlier "
+            "than this date."
+        ),
     )
-
-    offset: int = Field(default=0, description="this is the offset for pagination")
-    page_size: int = Field(
-        default=10, description="this is the page_size forpagination"
-    )
-
+    offset: int = Field(default=0, description="Offset for pagination.")
+    page_size: int = Field(default=10, description="Page size for pagination.")
     sources_filter: Optional[StringFilter] = Field(
-        None, description="Filter for source names using the StringFilter model"
+        None, description="Filter for source names using the StringFilter model."
     )
     labels_filter: Optional[StringFilter] = Field(
-        None, description="Filter for story labels using the StringFilter model"
+        None, description="Filter for story labels using the StringFilter model."
     )
     search_query: Optional[str] = Field(
-        default="",
-        description="Search term to look for in story title or summary",
-    )
-    search_query: Optional[str] = Field(
-        default="",
-        description="Search term to look for in story title or summary",
+        default="", description="Search term to look for in story title or summary."
     )
 
 
@@ -279,6 +269,8 @@ class EnrichedArticle(BaseModel):
     url: str
     source_name: str
     source_url: Optional[str] = None
+    publish_date: datetime
+    title: str
 
 
 class EnrichedStory(BaseModel):
@@ -301,3 +293,119 @@ class EnrichedStoryListResponse(BaseModel):
     """
 
     enriched_stories: list[EnrichedStory]
+
+
+class AggregatedClaim(BaseModel):
+    """Model representing an aggregated claim about an event."""
+
+    uuid: UUIDstr = Field(
+        default_factory=uuid4, description="Unique aggregated claim identifier."
+    )
+
+    text: str = Field(..., description="The claim text itself.")
+
+    article_ids: list[UUIDstr] = Field(
+        ...,
+        description="List of IDs of the articles from which the source claims were generated.",  # noqa: E501
+    )
+
+    claim_ids: list[UUIDstr] = Field(
+        ...,
+        description="List of IDs of the claims from which the aggregated claim was generated.",  # noqa: E501
+    )
+
+    image_url: str = Field(
+        default="",
+        description=(
+            "Link associated with the aggregated claim, extratced and set alongside "
+            "the other fields of the aggregated claim."
+        ),
+    )
+    source_ids: list[UUIDstr] = Field(default_factory=list)
+
+    aggregator: str = Field(..., description="The aggregator which lead to this claim")
+
+    class Config:
+        arbitrary_types_allowed = True
+
+    class Settings:
+        name = "aggregated_claims"
+
+
+class EnrichedAggregatedClaim(BaseModel):
+    """Model representing an enriched aggregated claim with article details."""
+
+    uuid: UUIDstr = Field(
+        default_factory=uuid4, description="Unique aggregated claim identifier."
+    )
+
+    text: str = Field(..., description="The claim text itself.")
+
+    article_ids: list[UUIDstr] = Field(
+        ...,
+        description=(
+            "List of IDs of the articles from which the source claims were generated."
+        ),
+    )
+
+    claim_ids: list[UUIDstr] = Field(
+        ...,
+        description=(
+            "List of IDs of the claims from which the aggregated claim was generated."
+        ),
+    )
+
+    image_url: str = Field(
+        default="",
+        description=(
+            "Link associated with the aggregated claim, extratced and set alongside "
+            "the other fields of the aggregated claim."
+        ),
+    )
+    source_ids: list[UUIDstr] = Field(default_factory=list)
+
+    aggregator: str = Field(..., description="The aggregator which lead to this claim")
+
+    created_at: datetime = Field(
+        ..., description="Timestamp when the claim was created"
+    )
+
+    articles: list[EnrichedArticle] = Field(
+        ...,
+        description="List of enriched articles with their URLs and publish dates.",
+    )
+
+    class Config:
+        arbitrary_types_allowed = True
+
+
+class AggregatedClaimListResponse(BaseModel):
+    """Response model for a list of aggregated claims."""
+
+    aggregated_claims: list[EnrichedAggregatedClaim] = Field(
+        ..., description="List of enriched aggregated claims."
+    )
+
+
+class AggregatedClaimFilterRequest(BaseModel):
+    """Request model for filtering aggregated claims."""
+
+    cutoff_date: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        description=(
+            "Cutoff date. The API will return claims with publish date earlier "
+            "than this date."
+        ),
+    )
+
+    offset: int = Field(default=0, description="Offset for pagination")
+    page_size: int = Field(default=10, description="Page size for pagination")
+
+    sources_filter: Optional[StringFilter] = Field(
+        None, description="Filter for source names using the StringFilter model"
+    )
+
+    search_query: Optional[str] = Field(
+        default="",
+        description="Search term to look for in claim text",
+    )

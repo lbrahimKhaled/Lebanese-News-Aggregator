@@ -86,3 +86,61 @@ export async function fetchLabels(): Promise<string[]> {
   if (!res.ok) throw new Error('Failed to fetch labels');
   return res.json();
 }
+
+export interface EnrichedArticle {
+  id: string;
+  url: string;
+  source_name: string;
+  source_url?: string;
+  publish_date: string;
+  title: string;
+}
+
+export interface AggregatedClaim {
+  uuid: string;
+  text: string;
+  article_ids: string[];
+  claim_ids: string[];
+  image_url: string | null;
+  source_ids: string[];
+  aggregator: string;
+  created_at: string;
+  articles: EnrichedArticle[];
+}
+
+export interface AggregatedClaimFilterRequest {
+  cutoff_date?: string;
+  offset?: number;
+  page_size?: number;
+  sources_filter?: {
+    filtering_type: 'contains_any' | 'contains_all' | 'contains_none';
+    strings: string[];
+  };
+  search_query?: string;
+}
+
+export async function fetchAggregatedClaims(
+  params: AggregatedClaimFilterRequest
+): Promise<AggregatedClaim[]> {
+  const token = localStorage.getItem('authToken');
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${DOMAIN}/api/news/aggregated_claims`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(params),
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch aggregated claims');
+  }
+
+  const data = await response.json();
+  return data.aggregated_claims;
+}

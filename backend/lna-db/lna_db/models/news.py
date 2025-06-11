@@ -205,6 +205,20 @@ class AggregatedClaim(TimeStampedModel):
         description="List of IDs of the claims from which the aggregated claim was generated.",  # noqa: E501
     )
 
+    image_url: str = Field(
+        default="",
+        description=(
+            "Link associated with the aggregated claim, extratced and set alongside "
+            "the other fields of the aggregated claim."
+        ),
+    )
+    source_ids: list[UUIDstr] = Field(default_factory=list)
+
+    aggregator: str | None = Field(
+        default="legacy_aggregator",
+        description="The aggregator which lead to this claim",
+    )
+
     class Config:
         arbitrary_types_allowed = True
 

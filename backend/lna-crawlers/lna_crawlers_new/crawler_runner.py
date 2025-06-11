@@ -53,11 +53,13 @@ class CrawlerRunner:
             )
 
             # get all articles for each crawler
-            articles_per_crawler: list[list[Article]] = await asyncio.gather(
-                *[
-                    CrawlerRunner.run_crawler(crawler, save_articles=True)
-                    for crawler in self.crawlers
-                ]
+            articles_per_crawler: list[list[Article]] = list(
+                await asyncio.gather(
+                    *[
+                        CrawlerRunner.run_crawler(crawler, save_articles=True)
+                        for crawler in self.crawlers
+                    ]
+                )
             )
 
             # flatten the list
@@ -66,13 +68,15 @@ class CrawlerRunner:
             ]
             logging.info(f"found {len(articles)} total articles")
 
-            claims_per_article: list[list[Claim]] = await asyncio.gather(
-                *create_tasks_with_max_concurrency(
-                    *[
-                        CrawlerRunner.generate_claims(article=article, save=True)
-                        for article in articles
-                    ],
-                    max_concurrency=3,
+            claims_per_article: list[list[Claim]] = list(
+                await asyncio.gather(
+                    *create_tasks_with_max_concurrency(
+                        *[
+                            CrawlerRunner.generate_claims(article=article, save=True)
+                            for article in articles
+                        ],
+                        max_concurrency=3,
+                    )
                 )
             )
             claims = [claim for claims in claims_per_article for claim in claims]

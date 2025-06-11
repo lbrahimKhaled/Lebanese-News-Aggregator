@@ -1,17 +1,21 @@
 import { useState } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
-import { Box } from "@mui/material";
+import { Box, Tabs, Tab } from "@mui/material";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import SearchAppBar from "./components/Appbar";
 import NewsStack from "./components/NewsStack";
+import AggregatedClaimsStack from "./components/AggregatedClaimsStack";
 import AuthCallback from "./components/AuthCallback";
 import ProfilePage from "./components/profile";
 
 export default function App() {
   const [language, setLanguage] = useState<"en" | "ar">("ar");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState(0);
 
-  const [searchQuery, setSearchQuery] = useState(""); // New UI BAHAA
-
+  const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
+    setActiveTab(newValue);
+  };
 
   return (
     <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
@@ -28,22 +32,54 @@ export default function App() {
             language={language}
             setLanguage={setLanguage}
             setSearchQuery={setSearchQuery}
-          />{" "}
-          {/* New UI BAHAA */}
+          />
+          <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+            <Tabs
+              value={activeTab}
+              onChange={handleTabChange}
+              centered
+              sx={{
+                direction: language === 'ar' ? 'rtl' : 'ltr',
+                '& .MuiTabs-indicator': {
+                  backgroundColor: '#0a192f',
+                },
+              }}
+            >
+              <Tab
+                label={language === 'ar' ? 'الأخبار' : 'News'}
+                sx={{
+                  color: '#0a192f',
+                  '&.Mui-selected': {
+                    color: '#0a192f',
+                  },
+                }}
+              />
+              <Tab
+                label={language === 'ar' ? 'الادعاءات' : 'Claims'}
+                sx={{
+                  color: '#0a192f',
+                  '&.Mui-selected': {
+                    color: '#0a192f',
+                  },
+                }}
+              />
+            </Tabs>
+          </Box>
           <Routes>
             <Route
               path="/"
               element={
                 <Box component="main" sx={{ p: 3 }}>
-                  <NewsStack language={language} searchQuery={searchQuery} />{" "}
-                  {/* New UI BAHAA */}
+                  {activeTab === 0 ? (
+                    <NewsStack language={language} searchQuery={searchQuery} />
+                  ) : (
+                    <AggregatedClaimsStack language={language} searchQuery={searchQuery} />
+                  )}
                 </Box>
               }
             />
-
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/profile" element={<ProfilePage />} />
-
           </Routes>
         </Box>
       </Router>
