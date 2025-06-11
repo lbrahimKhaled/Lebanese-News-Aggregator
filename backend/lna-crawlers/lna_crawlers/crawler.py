@@ -67,14 +67,20 @@ async def fetch_content(
             myArticle.content = "No content to be displayed."
             source_articles.append(myArticle)
             return
-
-        article_content = article_content.get_text(strip=True, separator="\n")
+        if src.name == "almanar":
+            paragraphs = article_content.find_all("p")
+            article_content = "\n".join(p.get_text(strip=True) for p in paragraphs)
+        else:
+            if article_content:
+                if src.name == "mtv":
+                    for tag in article_content.find_all(["script", "style", "div"], class_="article-ad"):  # noqa: E501
+                        tag.decompose()
+                article_content = article_content.get_text(separator="\n", strip=True)
         if len(article_content) < 1:
             myArticle.content = "No content to be displayed."
         else:
             myArticle.content = article_content
         source_articles.append(myArticle)
-
     except Exception as e:
         print(f"Error in fetch_content ({src.name}): {e}")
 
@@ -143,6 +149,7 @@ async def get_feed(src: Source, article_count: int) -> None:
 async def add_articles_to_db(src: Source, data_array: list[Article]) -> None:
     for article in data_array:
         try:
+            print(f"{article.content}\n")
             existing_article = await Article.find_one({"url": article.url})
             if existing_article:
                 print("skipped")
@@ -238,7 +245,7 @@ async def main() -> None:
             uuid=uuid.UUID(int=0),
             name="almanar",
             url="https://almanar.com.lb/rss",
-            content_html_key=("figure", "article-image"),
+            content_html_key=("div", "article-content"),
             has_rss=True,
         ),
         (uuid.UUID(int=1)): Source(
@@ -252,7 +259,7 @@ async def main() -> None:
             uuid=uuid.UUID(int=2),
             name="mtv",
             url="https://vodapi.mtv.com.lb/api/Service/GetArticlesByNewsSectionID?id=-1&authorId=-1&start=0&end=20&keywordId=-1&onlyWithSource=false&type=&platform=&isLatin=false",
-            content_html_key=("p", "_pragraphs"),
+            content_html_key=("div", "articles-report"),
             has_rss=False,
         ),
     }
