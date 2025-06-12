@@ -165,19 +165,7 @@ class AlnaharCrawler(AbstractCrawler):
                 else:
                     scrape_link = href
 
-            content, lang = await self.fetch_content(scrape_link)
-
-            try:
-                img_tag = tag.find("img")
-                if img_tag and isinstance(img_tag, Tag):
-                    image = img_tag.get("src", "no image available")
-                    if not isinstance(image, str):
-                        image = "no image available"
-                else:
-                    image = "no image available"
-            except Exception as e:
-                logging.warning(f"Failed to get image URL: {str(e)}")
-                image = "no image available"
+            content, lang, image = await self.fetch_content(scrape_link)
 
             article = Article(
                 source_id=self.src_uuid,
@@ -194,16 +182,26 @@ class AlnaharCrawler(AbstractCrawler):
             logging.exception(f"Failed to process article: {str(e)}")
             raise
 
-    async def fetch_content(self, link: str) -> tuple[str, Language]:
+    async def fetch_content(self, link: str) -> tuple[str, Language, str]:
         text = "no content available"
+        image = "no image available"
         try:
             html = await self.client.get(link, timeout=30, follow_redirects=True)
             soup = BeautifulSoup(html.text, "html.parser")
             content = soup.find("div", class_=self.article_class)
             if content and isinstance(content, Tag):
                 text = str(content.text)
+
+                # Find the main article image
+                img_container = soup.find("div", class_="imgContainer primary")
+                if img_container and isinstance(img_container, Tag):
+                    img_tag = img_container.find("img")
+                    if img_tag and isinstance(img_tag, Tag):
+                        image = img_tag.get("src", "no image available")
+                        if not isinstance(image, str):
+                            image = "no image available"
             language: Language = get_language(text)
-            return text, language
+            return text, language, image
         except Exception as e:
             logging.exception(f"Failed to fetch content from {link}: {str(e)}")
-            return text, Language.UNKNOWN
+            return text, Language.UNKNOWN, image

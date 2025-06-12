@@ -9,6 +9,8 @@ import {
     Collapse,
     IconButton,
     Divider,
+    Chip,
+    Stack,
 } from '@mui/material';
 import {
     ExpandMore as ExpandMoreIcon,
@@ -229,20 +231,24 @@ export default function AggregatedClaimsStack({ language, searchQuery }: Aggrega
                                 '&:hover': {
                                     transform: 'translateY(-2px)',
                                 },
+                                borderRadius: 2,
+                                boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
                             }}
                         >
-                            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-                                <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 2, md: 3 } }}>
+                            <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
+                                <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 3, md: 4 } }}>
                                     {/* Left section - Main claim content */}
                                     <Box sx={{ flex: 1 }}>
-                                        <Box sx={{ display: 'flex', alignItems: 'flex-start', mb: 2, gap: 1 }}>
+                                        <Box sx={{ display: 'flex', alignItems: 'flex-start', mb: 3, gap: 1 }}>
                                             <Typography
-                                                variant="h6"
+                                                variant="h5"
                                                 sx={{
                                                     flex: 1,
-                                                    fontStyle: 'italic',
                                                     color: 'text.primary',
-                                                    fontSize: { xs: '1rem', sm: '1.25rem' },
+                                                    fontSize: { xs: '1.25rem', sm: '1.5rem' },
+                                                    fontWeight: 500,
+                                                    lineHeight: 1.4,
+                                                    mb: 2,
                                                 }}
                                             >
                                                 {claim.text}
@@ -262,32 +268,65 @@ export default function AggregatedClaimsStack({ language, searchQuery }: Aggrega
                                         </Box>
 
                                         <Typography
-                                            variant="caption"
+                                            variant="subtitle2"
                                             color="text.secondary"
-                                            sx={{ display: 'block', mb: 2 }}
+                                            sx={{
+                                                display: 'block',
+                                                mb: 3,
+                                                fontStyle: 'italic'
+                                            }}
                                         >
                                             {formatDate(claim.created_at)}
                                         </Typography>
 
+                                        <Box sx={{ mb: 3 }}>
+                                            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                                                {Array.from(new Set(claim.articles.map(article => article.source_name))).map((sourceName, idx) => (
+                                                    <Chip
+                                                        key={idx}
+                                                        label={sourceName}
+                                                        size="small"
+                                                        sx={{
+                                                            mb: 1,
+                                                            backgroundColor: 'rgba(0, 0, 0, 0.04)',
+                                                            '&:hover': {
+                                                                backgroundColor: 'rgba(0, 0, 0, 0.08)',
+                                                            }
+                                                        }}
+                                                    />
+                                                ))}
+                                            </Stack>
+                                        </Box>
+
                                         <Collapse in={expandedClaims.has(claim.uuid)}>
-                                            <Box sx={{ mt: 2 }}>
-                                                <Divider sx={{ my: 2 }} />
-                                                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                            <Box sx={{ mt: 3 }}>
+                                                <Divider sx={{ my: 3 }} />
+                                                <Typography
+                                                    variant="h6"
+                                                    color="text.primary"
+                                                    gutterBottom
+                                                    sx={{ mb: 2 }}
+                                                >
                                                     {language === 'ar' ? 'المصادر الداعمة' : 'Supporting Sources'}
                                                 </Typography>
-                                                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                                                     {claim.articles.map((article, articleIdx) => (
                                                         <Box
                                                             key={articleIdx}
                                                             sx={{
                                                                 display: 'flex',
-                                                                alignItems: 'center',
-                                                                gap: 1,
-                                                                p: 1,
-                                                                borderRadius: 1,
+                                                                alignItems: 'flex-start',
+                                                                gap: 2,
+                                                                p: 2,
+                                                                borderRadius: 2,
                                                                 bgcolor: 'background.paper',
                                                                 border: '1px solid',
                                                                 borderColor: 'divider',
+                                                                transition: 'all 0.2s',
+                                                                '&:hover': {
+                                                                    borderColor: 'primary.main',
+                                                                    boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+                                                                }
                                                             }}
                                                         >
                                                             <Box sx={{ flex: 1 }}>
@@ -302,15 +341,29 @@ export default function AggregatedClaimsStack({ language, searchQuery }: Aggrega
                                                                         },
                                                                     }}
                                                                 >
-                                                                    <Typography variant="body2">
+                                                                    <Typography
+                                                                        variant="subtitle1"
+                                                                        sx={{
+                                                                            mb: 1,
+                                                                            color: 'text.primary',
+                                                                            fontWeight: 500
+                                                                        }}
+                                                                    >
                                                                         {article.title}
                                                                     </Typography>
                                                                 </Link>
                                                                 <Typography
-                                                                    variant="caption"
+                                                                    variant="body2"
                                                                     color="text.secondary"
+                                                                    sx={{
+                                                                        display: 'flex',
+                                                                        alignItems: 'center',
+                                                                        gap: 1
+                                                                    }}
                                                                 >
-                                                                    {article.source_name} • {formatDate(article.publish_date)}
+                                                                    <span>{article.source_name}</span>
+                                                                    <span>•</span>
+                                                                    <span>{formatDate(article.publish_date)}</span>
                                                                 </Typography>
                                                             </Box>
                                                         </Box>
@@ -323,9 +376,12 @@ export default function AggregatedClaimsStack({ language, searchQuery }: Aggrega
                                     {/* Right section - Image */}
                                     <Box
                                         sx={{
-                                            width: { xs: '100%', md: 200 },
-                                            height: { xs: 120, md: 150 },
+                                            width: { xs: '100%', md: 280 },
+                                            height: { xs: 200, md: 240 },
                                             flexShrink: 0,
+                                            borderRadius: 2,
+                                            overflow: 'hidden',
+                                            boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
                                         }}
                                     >
                                         <Box
@@ -336,7 +392,10 @@ export default function AggregatedClaimsStack({ language, searchQuery }: Aggrega
                                                 width: '100%',
                                                 height: '100%',
                                                 objectFit: 'cover',
-                                                borderRadius: 1,
+                                                transition: 'transform 0.3s',
+                                                '&:hover': {
+                                                    transform: 'scale(1.05)',
+                                                }
                                             }}
                                             onError={(e) => {
                                                 const target = e.target as HTMLImageElement;

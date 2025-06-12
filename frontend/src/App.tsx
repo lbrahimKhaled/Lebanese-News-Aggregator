@@ -33,7 +33,17 @@ export default function App() {
             setLanguage={setLanguage}
             setSearchQuery={setSearchQuery}
           />
-          <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+          <Box
+            sx={{
+              borderBottom: 1,
+              borderColor: 'divider',
+              backgroundColor: '#f8f9fa',
+              boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+              position: 'sticky',
+              top: '64px',
+              zIndex: 1000,
+            }}
+          >
             <Tabs
               value={activeTab}
               onChange={handleTabChange}
@@ -41,25 +51,37 @@ export default function App() {
               sx={{
                 direction: language === 'ar' ? 'rtl' : 'ltr',
                 '& .MuiTabs-indicator': {
-                  backgroundColor: '#0a192f',
+                  display: 'none'
+                },
+                '& .MuiTab-root': {
+                  textTransform: 'none',
+                  minWidth: 120,
+                  fontSize: '1.1rem',
+                  fontWeight: 500,
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    backgroundColor: 'rgba(10, 25, 47, 0.04)',
+                  },
                 },
               }}
             >
               <Tab
-                label={language === 'ar' ? 'الأخبار' : 'News'}
+                label={language === 'ar' ? 'ملخص' : 'Summary'}
                 sx={{
                   color: '#0a192f',
                   '&.Mui-selected': {
                     color: '#0a192f',
+                    fontWeight: 600,
                   },
                 }}
               />
               <Tab
-                label={language === 'ar' ? 'الادعاءات' : 'Claims'}
+                label={language === 'ar' ? 'عاجل' : 'Urgent'}
                 sx={{
                   color: '#0a192f',
                   '&.Mui-selected': {
                     color: '#0a192f',
+                    fontWeight: 600,
                   },
                 }}
               />

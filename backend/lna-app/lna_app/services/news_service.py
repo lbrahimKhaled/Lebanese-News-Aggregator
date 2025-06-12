@@ -348,6 +348,9 @@ async def get_aggregated_claims(
     if search_query:
         query = query.find({"text": {"$regex": search_query, "$options": "i"}})
 
+    # Sort by created_at in descending order to get latest claims first
+    query = query.sort([("created_at", -1)])
+
     # Apply pagination
     query = query.skip(offset).limit(page_size)
 

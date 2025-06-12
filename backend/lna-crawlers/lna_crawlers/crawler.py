@@ -73,7 +73,9 @@ async def fetch_content(
         else:
             if article_content:
                 if src.name == "mtv":
-                    for tag in article_content.find_all(["script", "style", "div"], class_="article-ad"):  # noqa: E501
+                    for tag in article_content.find_all(
+                        ["script", "style", "div"], class_="article-ad"
+                    ):  # noqa: E501
                         tag.decompose()
                 article_content = article_content.get_text(separator="\n", strip=True)
         if len(article_content) < 1:
