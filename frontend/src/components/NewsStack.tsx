@@ -148,7 +148,13 @@ export default function NewsStack({ language, searchQuery }: NewsStackProps) {
 
   if (!news.length && loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+      <Box sx={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        minHeight: '50vh',
+        width: '100%'
+      }}>
         <CircularProgress />
       </Box>
     );

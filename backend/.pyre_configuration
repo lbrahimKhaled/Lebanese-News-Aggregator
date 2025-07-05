@@ -2,7 +2,8 @@
   "source_directories": [
     "lna-app",
     "lna-db",
-    "lna-crawlers"
+    "lna-crawlers",
+    "lna-aggregators"
   ],
   "search_path": [
     {

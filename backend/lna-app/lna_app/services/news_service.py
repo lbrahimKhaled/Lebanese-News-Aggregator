@@ -60,9 +60,64 @@ async def get_sources_paginated(skip: int = 0, limit: int = 10) -> list[Source]:
     return [Source(**source.model_dump()) for source in db_sources]
 
 
-async def get_articles_paginated(skip: int = 0, limit: int = 10) -> list[Article]:
-    db_articles = await DbArticle.find().skip(skip).limit(limit).to_list()
-    return [Article(**article.model_dump()) for article in db_articles]
+async def get_articles_paginated(
+    skip: int = 0, limit: int = 10, search_query: Optional[str] = None
+) -> list[Article]:
+    query: dict[str, Any] = {}
+
+    if search_query:
+        keywords = search_query.lower().split()
+        query["$and"] = [
+            {
+                "$or": [
+                    {"title": {"$regex": keyword, "$options": "i"}},
+                    {"content": {"$regex": keyword, "$options": "i"}},
+                ]
+            }
+            for keyword in keywords
+        ]
+
+    db_articles = (
+        await DbArticle.find(query)
+        .sort([("publish_date", SortDirection.DESCENDING)])
+        .skip(skip)
+        .limit(limit)
+        .to_list()
+    )
+
+    # Get all source IDs from the articles
+    source_ids = list(set(article.source_id for article in db_articles))
+
+    # Fetch all sources
+    sources = await DbSource.find({"uuid": {"$in": source_ids}}).to_list()
+    source_map = {source.uuid: source for source in sources}
+
+    # Create enriched articles with source information
+    enriched_articles = []
+    for article in db_articles:
+        source = source_map.get(article.source_id)
+        if source is not None:
+            source_name = source.name
+            source_url = source.url
+        else:
+            source_name = "Unknown Source"
+            source_url = ""
+        enriched_article = Article(
+            uuid=article.uuid,
+            source_id=article.source_id,
+            url=article.url,
+            publish_date=article.publish_date,
+            title=article.title,
+            content=article.content,
+            language=article.language,
+            crawler=article.crawler,
+            image_url=article.image_url,
+            source_name=source_name,
+            source_url=source_url,
+        )
+        enriched_articles.append(enriched_article)
+
+    return enriched_articles
 
 
 async def create_user(user_data: UserCreate) -> None:
@@ -99,6 +154,7 @@ async def create_article(article_data: ArticleCreate) -> None:
             content=article_data.content,
             language=language,
             crawler=article_data.crawler,
+            image_url=article_data.image_url,
         )
         await article.insert()
     except Exception as e:
@@ -235,14 +291,19 @@ async def get_enriched_stories(
         for article in articles:
             if article.source_id in source_id_to_source:
                 source = source_id_to_source[article.source_id]
+                if source is not None:
+                    source_name = source.name
+                    source_url = source.url
+                else:
+                    source_name = "Unknown Source"
+                    source_url = ""
+
                 enriched_articles.append(
                     EnrichedArticle(
                         id=article.uuid,
                         url=article.url,
-                        source_name=source.name
-                        if source
-                        else article.url.split("/")[2],
-                        source_url=source.url if source else None,
+                        source_name=source_name,
+                        source_url=source_url,
                         publish_date=article.publish_date,
                         title=article.title,
                     )
@@ -349,7 +410,7 @@ async def get_aggregated_claims(
         query = query.find({"text": {"$regex": search_query, "$options": "i"}})
 
     # Sort by created_at in descending order to get latest claims first
-    query = query.sort([("created_at", -1)])
+    query = query.sort([("created_at", SortDirection.DESCENDING)])
 
     # Apply pagination
     query = query.skip(offset).limit(page_size)
@@ -382,14 +443,18 @@ async def get_aggregated_claims(
             if article_id in article_map:
                 article = article_map[article_id]
                 source = source_map.get(article.source_id)
+                if source is not None:
+                    source_name = source.name
+                    source_url = source.url
+                else:
+                    source_name = "Unknown Source"
+                    source_url = ""
                 enriched_articles.append(
                     EnrichedArticle(
                         id=article.uuid,
                         url=article.url,
-                        source_name=source.name
-                        if source is not None
-                        else article.url.split("/")[2],
-                        source_url=source.url if source is not None else None,
+                        source_name=source_name,
+                        source_url=source_url,
                         publish_date=article.publish_date,
                         title=article.title,
                     )

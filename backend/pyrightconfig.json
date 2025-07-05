@@ -3,16 +3,16 @@
         "lna-app",
         "lna-db",
         "lna-crawlers",
+        "lna-aggregators",
         "function-app"
     ],
     "extraPaths": [
-        "./lna-db"
+        "./lna-db",
     ],
     "exclude": [
         "**/node_modules",
         "**/__pycache__",
         "**/.*",
-        "**/lna-crawlers/lna_crawlers/mayadeen_alnahar_crawlers/function_app.py",
     ],
     "reportMissingImports": true,
     "reportMissingTypeStubs": false,

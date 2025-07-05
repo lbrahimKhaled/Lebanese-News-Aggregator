@@ -197,8 +197,10 @@ class AlnaharCrawler(AbstractCrawler):
                 if img_container and isinstance(img_container, Tag):
                     img_tag = img_container.find("img")
                     if img_tag and isinstance(img_tag, Tag):
-                        image = img_tag.get("src", "no image available")
-                        if not isinstance(image, str):
+                        image_src = img_tag.get("src")
+                        if isinstance(image_src, str):
+                            image = image_src
+                        else:
                             image = "no image available"
             language: Language = get_language(text)
             return text, language, image

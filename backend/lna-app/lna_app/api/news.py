@@ -1,6 +1,8 @@
 # news.py
 
 
+from typing import Optional
+
 from fastapi import APIRouter, FastAPI
 from lna_db.models.news import AggregatedStory as DbAggregatedStory
 
@@ -80,9 +82,11 @@ async def get_sources() -> SourceListResponse:
 
 
 @router.get("/articles", response_model=ArticleListResponse)
-async def get_articles() -> ArticleListResponse:
-    """Fetch and return all articles."""
-    articles = await get_articles_paginated()
+async def get_articles(
+    skip: int = 0, limit: int = 10, search: Optional[str] = None
+) -> ArticleListResponse:
+    """Fetch and return articles with optional pagination and search."""
+    articles = await get_articles_paginated(skip=skip, limit=limit, search_query=search)
     return ArticleListResponse(articles=articles)
 
 

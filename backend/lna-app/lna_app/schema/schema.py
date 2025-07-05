@@ -96,6 +96,21 @@ class Article(BaseModel):
         Language.UNKNOWN, description="Language of the article; defaults to UNKNOWN."
     )
     crawler: str = Field(..., description="crawler name which generated this article")
+    image_url: str = Field(
+        default="",
+        description=(
+            "Link associated with the article, extracted and set alongside "
+            "the other fields of the article."
+        ),
+    )
+    source_name: str = Field(
+        default="Unknown Source",
+        description="Name of the source from which this article was collected.",
+    )
+    source_url: str = Field(
+        default="",
+        description="URL of the source from which this article was collected.",
+    )
 
 
 class AggregatedStory(BaseModel):
@@ -176,6 +191,13 @@ class ArticleCreate(BaseModel):
     content: str
     language: str
     crawler: str
+    image_url: str = Field(
+        default="",
+        description=(
+            "Link associated with the article, extracted and set alongside "
+            "the other fields of the article."
+        ),
+    )
 
 
 class AggregatedStoryCreate(BaseModel):

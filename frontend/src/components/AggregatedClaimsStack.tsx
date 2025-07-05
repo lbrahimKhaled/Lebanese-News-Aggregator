@@ -183,7 +183,13 @@ export default function AggregatedClaimsStack({ language, searchQuery }: Aggrega
 
     if (!claims.length && loading) {
         return (
-            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+            <Box sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                minHeight: '50vh',
+                width: '100%'
+            }}>
                 <CircularProgress />
             </Box>
         );

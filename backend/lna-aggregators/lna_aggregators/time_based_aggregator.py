@@ -19,10 +19,10 @@ class TimeBasedAggregator(AbstractAggregator):
     def __init__(
         self, database_username: str, database_password: str, mongo_uri_part2: str
     ) -> None:
-        self.aggregator = TimeBasedAggregator.__name__
-        self.database_username = database_username
-        self.database_password = database_password
-        self.mongo_uri_part2 = mongo_uri_part2
+        self.aggregator: str = TimeBasedAggregator.__name__
+        self.database_username: str = database_username
+        self.database_password: str = database_password
+        self.mongo_uri_part2: str = mongo_uri_part2
 
     async def aggregate_stories(self, start_time: datetime, end_time: datetime) -> None:
         # prepare db

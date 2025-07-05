@@ -13,7 +13,7 @@ from lna_db.models.news import AggregatedClaim, Article, Claim
 
 
 class Summarizer:
-    def __init__(self, gemeni_client: AsyncClient | None = None):
+    def __init__(self, gemeni_client: AsyncClient | None = None) -> None:
         if gemeni_client is None:
             load_dotenv()
             gemeni_key = str(os.environ.get("gemeni_key"))
@@ -36,12 +36,18 @@ class Summarizer:
 
         for attempt in range(self.max_retries):
             try:
+                # Convert list of strings to proper Content objects
+                content_objects = [
+                    types.Content(parts=[types.Part(text=content)])
+                    for content in contents
+                ]
+
                 response = await self.gemeni_client.models.generate_content(
                     model=model,
-                    contents=contents,
+                    contents=content_objects,  # type: ignore
                     config=config,
                 )
-                return response.text
+                return response.text or ""
 
             except exceptions.ResourceExhausted as e:
                 last_exception = e
@@ -91,7 +97,11 @@ class Summarizer:
         output_language: str = "arabic",
     ) -> str:
         config = types.GenerateContentConfig(
-            system_instruction=f"""
+            max_output_tokens=1000,
+            temperature=0.1,
+        )
+
+        system_instruction = f"""
         You are an assistant responsible of aggregating news happening in Lebanon.
         Your task is to generate a summary for what happened during a certain period.
         You will be given the current summary (if any) which was generated from other
@@ -99,13 +109,12 @@ class Summarizer:
         of the new articles. Please generate a summary which would describe what
         happened in this period. The summary should capture all the important points.
         You summary needs to be in the following language: {output_language}.
-        """,
-            max_output_tokens=1000,
-            temperature=0.1,
-        )
+        """
 
         contents = [
-            f"""[current summary]
+            f"""[system instruction]
+        {system_instruction}
+        [current summary]
         {previous_summary}
         [content of new articles]
         {new_articles_content}
@@ -133,7 +142,11 @@ class Summarizer:
         output_language: str = "arabic",
     ) -> list[Claim]:
         config = types.GenerateContentConfig(
-            system_instruction=f"""
+            max_output_tokens=1000,
+            temperature=0.1,
+        )
+
+        system_instruction = f"""
         You are an assistant responsible of aggregating news happening in Lebanon.
         Your task is to generate claims as bullet points in a python list for what happened in a given article.
         You will be given the current article content. Please generate anywhere from 1 to 3 claims which would best describe what
@@ -153,12 +166,11 @@ class Summarizer:
         Your response must start with [ and end with ]. It must only contain the list itself, nothing more.
         The response should be in the following format:
         [\"claim_1\", \"claim_2\", \"claim_3\"]
-        """,  # noqa: E501
-            max_output_tokens=1000,
-            temperature=0.1,
-        )
+        """  # noqa: E501
+
         contents = [
-            f"""
+            f"""[system instruction]
+        {system_instruction}
         [content of article]
         {article.content}
         """
@@ -195,18 +207,24 @@ class Summarizer:
         output_language: str = "arabic",
     ) -> str:
         config = types.GenerateContentConfig(
-            system_instruction=f"""
+            max_output_tokens=40,
+            temperature=0.1,
+        )
+
+        system_instruction = f"""
 You are an assistant responsible of aggregating news happening in Lebanon.
 You previously generated a summary for the news articles during a certain period.
 Your task is to generate a title for those articles.
 The title should be descriptive.
 The title needs to be in the following language: {output_language}.
-""",
-            max_output_tokens=40,
-            temperature=0.1,
-        )
+"""
 
-        contents = [f"[Summary]\n{summary}"]
+        contents = [
+            f"""[system instruction]
+{system_instruction}
+[Summary]
+{summary}"""
+        ]
 
         response_text = await self._make_api_call_with_retry(
             model="gemini-2.0-flash",
@@ -230,7 +248,11 @@ The title needs to be in the following language: {output_language}.
             return []
 
         config = types.GenerateContentConfig(
-            system_instruction=f"""
+            max_output_tokens=5000,
+            temperature=0.1,
+        )
+
+        system_instruction = f"""
         You are an assistant responsible of aggregating news happening in Lebanon.
         Your task is to group given claims and summarize each group concisely in a single claim.
         You will be given a list of the claims to group. Please generate a summary for each group of claims, while preserving the claim ids
@@ -254,10 +276,8 @@ The title needs to be in the following language: {output_language}.
         The article ids and claim ids are taken directly from each claim in the group and added to the respective lists in the aggregated claim fields.
         The response should be in the following format:
         [aggregated_claim_1, aggregated_claim_2, aggregated_claim_3]
-        """,  # noqa: E501
-            max_output_tokens=5000,
-            temperature=0.1,
-        )
+        """  # noqa: E501
+
         clm_ls = []
         for clm in claims:
             clm_ls.append(
@@ -268,7 +288,8 @@ The title needs to be in the following language: {output_language}.
                 }
             )
         contents = [
-            f"""
+            f"""[system instruction]
+        {system_instruction}
         [claim list]
         {clm_ls}
         """
@@ -287,9 +308,7 @@ The title needs to be in the following language: {output_language}.
             claim_ids = set(claim.uuid for claim in claims)
             article_ids = set(claim.article_id for claim in claims)
             for aggclm in output:
-                aggregated_claim = AggregatedClaim.model_validate_json(
-                    json.dumps(aggclm)
-                )
+                aggregated_claim = AggregatedClaim(**aggclm)
                 clm_ls_is_subset = set(aggregated_claim.claim_ids).issubset(claim_ids)
                 art_ls_is_subset = set(aggregated_claim.article_ids).issubset(
                     article_ids

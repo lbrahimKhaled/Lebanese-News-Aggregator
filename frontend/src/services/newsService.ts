@@ -144,3 +144,45 @@ export async function fetchAggregatedClaims(
   const data = await response.json();
   return data.aggregated_claims;
 }
+
+export interface RawArticle {
+  uuid: string;
+  source_id: string;
+  url: string;
+  publish_date: string;
+  title: string;
+  content: string;
+  language: string;
+  crawler: string;
+  image_url?: string;
+  source_name: string;
+  source_url: string;
+}
+
+export interface RawArticleListResponse {
+  articles: RawArticle[];
+}
+
+export async function fetchRawArticles(
+  offset: number = 0,
+  pageSize: number = 10,
+  searchQuery?: string
+): Promise<RawArticle[]> {
+  const url = `${DOMAIN}/api/news/articles`;
+  const params = new URLSearchParams({
+    skip: offset.toString(),
+    limit: pageSize.toString(),
+  });
+
+  if (searchQuery) {
+    params.append('search', searchQuery);
+  }
+
+  const response = await fetch(`${url}?${params.toString()}`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch raw articles');
+  }
+
+  const data: RawArticleListResponse = await response.json();
+  return data.articles;
+}

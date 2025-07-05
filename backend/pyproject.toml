@@ -40,7 +40,6 @@ include = ["function-app/**/*.py"]
 source_directories = [
     "lna-app/lna_app",
     "lna-db/lna_db",
-    "lna-crawlers/lna_crawlers",
     "lna-crawlers/lna_crawlers_new",
     "lna-aggregators/lna_aggregators",
     "function-app",

@@ -40,6 +40,6 @@ build_and_copy "lna-crawlers" "lna_crawlers"
 
 # Install packages in function-app
 echo -e "${BLUE}Installing packages in function-app...${NC}"
-pip install --upgrade --force-reinstall --no-deps ./vendor/*
+poetry run pip install --upgrade --force-reinstall --no-deps ./vendor/*
 
 echo -e "${GREEN}Deployment completed successfully!${NC}" 

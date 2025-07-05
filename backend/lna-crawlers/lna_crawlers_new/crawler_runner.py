@@ -6,9 +6,6 @@ from lna_db.db.mongo import init_database
 from lna_db.models.news import Article, Claim
 
 from lna_crawlers_new.interface.abstract_crawler import AbstractCrawler
-from lna_crawlers_new.utils import (
-    create_tasks_with_max_concurrency,
-)
 
 
 class CrawlerRunner:
@@ -68,19 +65,19 @@ class CrawlerRunner:
             ]
             logging.info(f"found {len(articles)} total articles")
 
-            claims_per_article: list[list[Claim]] = list(
-                await asyncio.gather(
-                    *create_tasks_with_max_concurrency(
-                        *[
-                            CrawlerRunner.generate_claims(article=article, save=True)
-                            for article in articles
-                        ],
-                        max_concurrency=3,
-                    )
-                )
-            )
-            claims = [claim for claims in claims_per_article for claim in claims]
-            logging.info(f"generated {len(claims)} claims")
+            # claims_per_article: list[list[Claim]] = list(
+            #     await asyncio.gather(
+            #         *create_tasks_with_max_concurrency(
+            #             *[
+            #                 CrawlerRunner.generate_claims(article=article, save=True)
+            #                 for article in articles
+            #             ],
+            #             max_concurrency=3,
+            #         )
+            #     )
+            # )
+            # claims = [claim for claims in claims_per_article for claim in claims]
+            # logging.info(f"generated {len(claims)} claims")
 
         except Exception:
             logging.exception("run and save failed")
