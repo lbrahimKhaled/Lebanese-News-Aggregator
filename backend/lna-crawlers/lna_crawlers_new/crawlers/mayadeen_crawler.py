@@ -15,6 +15,7 @@ class MayadeenCrawler(RssCrawler):
             feed_url="https://www.almayadeen.net/feed.rss",
             src_uuid=UUID("8310fb18-4420-4cac-9330-9b178b8264dc"),
             max_entries_to_process=max_entries_to_process,
+            website_timezone="Asia/Beirut",  # Mayadeen is a Lebanese news site
         )
 
     async def get_main_content(self, soup: BeautifulSoup) -> str:

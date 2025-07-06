@@ -125,6 +125,9 @@ class AggregatedStory(BaseModel):
         publish_date: Representative date for the story (e.g.,
         earliest publish date among articles).
         article_ids: List of article IDs (UUIDs) that belong to this aggregated story.
+        aggregator: The aggregator which lead to this aggregated story.
+        aggregation_key: The key of the aggregation, for time based it will be the hour,
+        for topic based it will be the topic.
     """
 
     uuid: UUIDstr = Field(
@@ -140,6 +143,14 @@ class AggregatedStory(BaseModel):
     )
     article_ids: list[UUIDstr] = Field(
         ..., description="List of UUIDs referencing articles in this story cluster."
+    )
+    aggregator: str = Field(
+        ..., description="The aggregator which lead to this aggregated story"
+    )
+    aggregation_key: str = Field(
+        ...,
+        description="The key of the aggregation, for time based it will be the hour, "
+        "for topic based it will be the topic",
     )
 
 

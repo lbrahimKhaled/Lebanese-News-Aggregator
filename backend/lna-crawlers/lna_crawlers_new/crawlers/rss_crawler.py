@@ -1,8 +1,7 @@
 import logging
 from abc import abstractmethod
 from asyncio import Task
-from datetime import datetime
-from email.utils import parsedate_to_datetime
+from datetime import UTC, datetime
 from typing import Optional
 from uuid import UUID
 
@@ -13,7 +12,11 @@ from feedparser import FeedParserDict
 from lna_db.models.news import Article
 
 from lna_crawlers_new.interface.abstract_crawler import AbstractCrawler
-from lna_crawlers_new.utils import create_tasks_with_max_concurrency, get_language
+from lna_crawlers_new.utils import (
+    create_tasks_with_max_concurrency,
+    get_language,
+    parse_date_as_local,
+)
 
 
 class RssCrawler(AbstractCrawler):
@@ -32,6 +35,7 @@ class RssCrawler(AbstractCrawler):
         publish_date_tag: str = "published",
         title_tag: str = "title",
         max_entries_to_process: int | None = None,
+        website_timezone: str = "Asia/Beirut",
     ) -> None:
         self.client = httpx.AsyncClient()
         self.feed_url = feed_url
@@ -39,6 +43,7 @@ class RssCrawler(AbstractCrawler):
         self.publish_date_tag = publish_date_tag
         self.title_tag = title_tag
         self.max_entries_to_process = max_entries_to_process
+        self.website_timezone = website_timezone
 
     @abstractmethod
     async def get_main_content(self, soup: BeautifulSoup) -> str:
@@ -116,15 +121,17 @@ class RssCrawler(AbstractCrawler):
         url = str(entry.get("link", ""))
         title = str(entry.get(self.title_tag, "No title"))
 
-        # Handle publish date
+        # Handle publish date - treat as local timezone of the website
         publish_date_str = entry.get(self.publish_date_tag)
         if isinstance(publish_date_str, str):
             try:
-                publish_date = parsedate_to_datetime(publish_date_str)
+                publish_date = parse_date_as_local(
+                    publish_date_str, self.website_timezone
+                )
             except (TypeError, ValueError):
-                publish_date = datetime.now()
+                publish_date = datetime.now(UTC)
         else:
-            publish_date = datetime.now()
+            publish_date = datetime.now(UTC)
 
         # TODO: add retries
         response = await self.client.get(url, timeout=10, follow_redirects=True)

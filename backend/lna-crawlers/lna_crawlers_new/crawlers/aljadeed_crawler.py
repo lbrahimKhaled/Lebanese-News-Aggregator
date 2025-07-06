@@ -14,6 +14,7 @@ class AlJadeedCrawler(RssCrawler):
             feed_url="https://www.aljadeed.tv/Rss/latest-news",
             src_uuid=UUID("edb438a3-9eaf-4399-9add-c79ac5e45d40"),
             max_entries_to_process=max_entries_to_process,
+            website_timezone="Asia/Beirut",  # AlJadeed is a Lebanese news site
         )
 
     async def get_main_content(self, soup: BeautifulSoup) -> str:

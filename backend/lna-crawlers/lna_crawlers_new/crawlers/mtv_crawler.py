@@ -4,13 +4,15 @@ from typing import Any, Optional
 from uuid import UUID
 
 import httpx
-from dateutil import parser
 from langdetect import detect
 from lna_db.core.types import Language
 from lna_db.models.news import Article
 
 from lna_crawlers_new.interface.abstract_crawler import AbstractCrawler
-from lna_crawlers_new.utils import create_tasks_with_max_concurrency
+from lna_crawlers_new.utils import (
+    create_tasks_with_max_concurrency,
+    parse_date_as_local,
+)
 
 
 class MtvCrawler(AbstractCrawler):
@@ -26,6 +28,7 @@ class MtvCrawler(AbstractCrawler):
         self.article_tag: str = "websiteUrl"
         self.date_tag: str = "date"
         self.content_tag: str = "_pragraphs"
+        self.website_timezone: str = "Asia/Beirut"  # MTV is a Lebanese news site
 
     async def get_artcile_tasks(self) -> list[Task[Optional[Article]]]:
         response = await self.client.get(self.api)
@@ -54,7 +57,10 @@ class MtvCrawler(AbstractCrawler):
 
             url: str = article[self.article_tag]
 
-            date_result = parser.parse(article[self.date_tag])
+            # Parse date as local timezone of the website
+            date_result = parse_date_as_local(
+                article[self.date_tag], self.website_timezone
+            )
 
             content = "no content available"
             if article["hasDescription"]:

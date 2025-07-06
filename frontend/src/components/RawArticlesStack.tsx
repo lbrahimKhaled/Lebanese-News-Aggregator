@@ -70,6 +70,7 @@ export default function RawArticlesStack({ language, searchQuery }: RawArticlesS
     const pageSize = 10;
     const observerRef = useRef<HTMLDivElement | null>(null);
     const didInitialFetch = useRef(false);
+    const previousSearchQuery = useRef<string | undefined>(searchQuery);
 
     const loadArticles = async (offsetOverride?: number, query?: string) => {
         setLoading(true);
@@ -92,14 +93,16 @@ export default function RawArticlesStack({ language, searchQuery }: RawArticlesS
         if (!didInitialFetch.current) {
             loadArticles(0, searchQuery);
             didInitialFetch.current = true;
+            previousSearchQuery.current = searchQuery;
         }
     }, []);
 
-    // Re-load whenever the searchQuery changes
+    // Re-load whenever the searchQuery changes (but not on initial mount)
     useEffect(() => {
-        if (didInitialFetch.current) {
+        if (didInitialFetch.current && previousSearchQuery.current !== searchQuery) {
             setOffset(0);
             loadArticles(0, searchQuery);
+            previousSearchQuery.current = searchQuery;
         }
     }, [searchQuery]);
 

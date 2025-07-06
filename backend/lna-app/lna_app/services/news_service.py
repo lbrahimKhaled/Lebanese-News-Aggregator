@@ -65,6 +65,9 @@ async def get_articles_paginated(
 ) -> list[Article]:
     query: dict[str, Any] = {}
 
+    # Exclude articles with crawler = "LNACrawlerTimer"
+    query["crawler"] = {"$ne": "LNACrawlerTimer"}
+
     if search_query:
         keywords = search_query.lower().split()
         query["$and"] = [
@@ -346,6 +349,7 @@ async def cluster_articles_into_stories_by_date(
             And(
                 DbArticle.publish_date > range_begin,
                 DbArticle.publish_date < range_end,
+                DbArticle.crawler != "LNACrawlerTimer",
             )
         ).to_list()
 

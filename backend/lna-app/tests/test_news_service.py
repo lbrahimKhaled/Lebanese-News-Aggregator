@@ -25,6 +25,8 @@ class TestNewsService(unittest.IsolatedAsyncioTestCase):
             "language": Language.ENGLISH,
             "publish_date": datetime.now(UTC),
             "article_ids": [],
+            "aggregator": "test_aggregator",
+            "aggregation_key": "test_key",
         }
         story = AggregatedStory(**test_story)
         await story.save()
@@ -57,6 +59,8 @@ class TestNewsService(unittest.IsolatedAsyncioTestCase):
                 "language": Language.ENGLISH,
                 "publish_date": datetime.now(UTC),
                 "article_ids": [],
+                "aggregator": f"test_aggregator_{i}",
+                "aggregation_key": f"test_key_{i}",
             }
             for i in range(3)
         ]

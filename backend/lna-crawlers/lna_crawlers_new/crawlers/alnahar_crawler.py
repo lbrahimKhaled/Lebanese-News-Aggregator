@@ -1,6 +1,6 @@
 import logging
 from asyncio import Task
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Optional
 from uuid import UUID
 
@@ -32,6 +32,7 @@ class AlnaharCrawler(AbstractCrawler):
         self.menu_tag: str = "menu"
         self.news_tag: str = "listingItem"
         self.article_class: str = "bodyText bodyContentMainParent"
+        self.website_timezone: str = "Asia/Beirut"  # Alnahar is a Lebanese news site
 
     async def get_artcile_tasks(self) -> list[Task[Optional[Article]]]:
         """
@@ -139,14 +140,14 @@ class AlnaharCrawler(AbstractCrawler):
             if date_div and isinstance(date_div, Tag) and date_div.contents:
                 date_content = date_div.contents[-1]
                 if isinstance(date_content, (NavigableString, str)):
-                    date = unify_dates(date_content.strip())
+                    date = unify_dates(date_content.strip(), self.website_timezone)
                 else:
-                    date = datetime.now()
+                    date = datetime.now(UTC)
             else:
-                date = datetime.now()
+                date = datetime.now(UTC)
         except Exception as e:
             logging.warning(f"Failed to parse date, using current time: {str(e)}")
-            date = datetime.now()
+            date = datetime.now(UTC)
 
         try:
             title_div = tag.find("div", class_="listingTitle")
