@@ -5,7 +5,7 @@ from uuid import uuid4
 from beanie import Document, Indexed
 from pydantic import EmailStr, Field
 
-from lna_db.core.types import Language, UUIDstr
+from lna_db.core.types import DateTimeWithTZ, Language, UUIDstr
 
 
 class TimeStampedModel(Document):
@@ -93,7 +93,7 @@ class Article(TimeStampedModel):
     url: Annotated[str, Indexed(unique=True)] = Field(
         ..., description="URL of the article"
     )
-    publish_date: datetime = Field(
+    publish_date: DateTimeWithTZ = Field(
         default_factory=lambda: datetime.now(UTC),
         description="Publish date of the article",
     )
@@ -127,7 +127,7 @@ class AggregatedStory(TimeStampedModel):
     title: str = Field(..., description="Title of the aggregated story")
     summary: str = Field(..., description="Summary of the aggregated story")
     language: Language = Field(..., description="Language of the aggregated story")
-    publish_date: datetime = Field(
+    publish_date: DateTimeWithTZ = Field(
         ..., description="Publish date of the aggregated story"
     )
     article_ids: list[UUIDstr] = Field(default_factory=list)
@@ -173,7 +173,7 @@ class Claim(TimeStampedModel):
 
     uuid: UUIDstr = Field(default_factory=uuid4, description="Unique claim identifier.")
 
-    publish_date: datetime = Field(
+    publish_date: DateTimeWithTZ = Field(
         ...,
         description="Publish date of the claim, same as the corresponding article",
     )

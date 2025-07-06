@@ -4,7 +4,7 @@ from typing import Annotated, Any, Optional
 from uuid import uuid4
 
 from beanie import Indexed
-from lna_db.core.types import Language, UUIDstr
+from lna_db.core.types import DateTimeWithTZ, Language, UUIDstr
 from pydantic import BaseModel, EmailStr, Field
 
 # --- Existing Schemas ---
@@ -87,7 +87,7 @@ class Article(BaseModel):
         ..., description="Reference to the Source.id this article belongs to."
     )
     url: str = Field(..., description="Direct URL to the published article.")
-    publish_date: datetime = Field(
+    publish_date: DateTimeWithTZ = Field(
         ..., description="Date and time when the article was published."
     )
     title: str = Field(..., description="Title of the article.")
@@ -138,7 +138,7 @@ class AggregatedStory(BaseModel):
         ..., description="Short overview or summary of the aggregated story."
     )
     language: Language = Field(..., description="Language of the aggregated story.")
-    publish_date: datetime = Field(
+    publish_date: DateTimeWithTZ = Field(
         ..., description="Representative publish date (e.g., earliest article date)."
     )
     article_ids: list[UUIDstr] = Field(
@@ -197,7 +197,7 @@ class ArticleCreate(BaseModel):
     )
     source_id: UUIDstr
     url: str
-    publish_date: datetime
+    publish_date: DateTimeWithTZ
     title: str
     content: str
     language: str
@@ -218,7 +218,7 @@ class AggregatedStoryCreate(BaseModel):
     title: str
     summary: str
     language: str
-    publish_date: datetime
+    publish_date: DateTimeWithTZ
     article_ids: list[UUIDstr]
     aggregator: str = Field(
         ..., description="The aggregator which lead to this aggregated story"
@@ -243,10 +243,10 @@ class TimeBasedClusteringRequest(BaseModel):
         duration: Time window size in hours to group articles together.
     """
 
-    start_time: datetime = Field(
+    start_time: DateTimeWithTZ = Field(
         ..., description="Start time in ISO format (e.g., 2023-10-01T12:00:00)"
     )
-    end_time: datetime = Field(
+    end_time: DateTimeWithTZ = Field(
         ..., description="End time in ISO format (e.g., 2023-10-01T18:00:00)"
     )
     duration: int = Field(
@@ -272,7 +272,7 @@ class StringFilter(BaseModel):
 class StoryFilterRequest(BaseModel):
     """Request model for filtering stories with various criteria."""
 
-    cutoff_date: datetime = Field(
+    cutoff_date: DateTimeWithTZ = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         description=(
             "Cutoff date. The API will return stories with publish date earlier "
@@ -302,7 +302,7 @@ class EnrichedArticle(BaseModel):
     url: str
     source_name: str
     source_url: Optional[str] = None
-    publish_date: datetime
+    publish_date: DateTimeWithTZ
     title: str
 
 
@@ -313,7 +313,7 @@ class EnrichedStory(BaseModel):
     title: str
     summary: str
     language: str
-    publish_date: datetime
+    publish_date: DateTimeWithTZ
     articles: list[EnrichedArticle]
     image_url: Optional[str] = None
     labels: list[str]
@@ -399,7 +399,7 @@ class EnrichedAggregatedClaim(BaseModel):
 
     aggregator: str = Field(..., description="The aggregator which lead to this claim")
 
-    created_at: datetime = Field(
+    created_at: DateTimeWithTZ = Field(
         ..., description="Timestamp when the claim was created"
     )
 
@@ -423,7 +423,7 @@ class AggregatedClaimListResponse(BaseModel):
 class AggregatedClaimFilterRequest(BaseModel):
     """Request model for filtering aggregated claims."""
 
-    cutoff_date: datetime = Field(
+    cutoff_date: DateTimeWithTZ = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         description=(
             "Cutoff date. The API will return claims with publish date earlier "

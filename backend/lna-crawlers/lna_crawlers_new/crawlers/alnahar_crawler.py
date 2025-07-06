@@ -1,20 +1,19 @@
 import logging
+import re
 from asyncio import Task
-from datetime import UTC, datetime
 from typing import Optional
 from uuid import UUID
 
 import httpx
 from bs4 import BeautifulSoup, Tag
-from bs4.element import NavigableString
 from lna_db.models.news import Article, Language
+from pyre_extensions import none_throws
 
 from lna_crawlers_new.interface.abstract_crawler import AbstractCrawler
 from lna_crawlers_new.utils import (
     create_tasks_with_max_concurrency,
     get_language,
-    normalize_links,
-    unify_dates,
+    parse_date_as_local,
 )
 
 
@@ -40,31 +39,14 @@ class AlnaharCrawler(AbstractCrawler):
         from them
         """
         try:
-            html = await self.client.get(
-                self.main_url, timeout=10, follow_redirects=True
-            )
-            soup = BeautifulSoup(html.text, "html.parser")
-
-            menu_tags = soup.find("div", class_=self.menu_tag)
-            if not menu_tags or not isinstance(menu_tags, Tag):
-                logging.warning("No menu tags found on main page")
-                return []
-
-            category_links = menu_tags.find_all("a", href=True)
-            if not category_links:
-                logging.warning("No category links found in menu")
-                return []
-
-            # Convert ResultSet to list[Tag] for type safety
-            tag_links = [link for link in category_links if isinstance(link, Tag)]
-            main_pages_to_scrape = normalize_links(self.main_url, tag_links)
+            main_pages_to_scrape = [self.main_url]
 
             article_tasks: list[Task[Optional[Article]]] = []
             articles: list[Task[list[Task[Optional[Article]]]]] = (
                 create_tasks_with_max_concurrency(
                     max_concurrency=3,
                     *[
-                        self.article_tasks_for_each_main_page(url)
+                        self.get_article_tasks_from_main_page(url)
                         for url in main_pages_to_scrape
                     ],
                 )
@@ -82,129 +64,94 @@ class AlnaharCrawler(AbstractCrawler):
             logging.exception(f"Failed to get article tasks: {str(e)}")
             return []
 
-    async def article_tasks_for_each_main_page(
-        self, url: str
+    async def get_article_tasks_from_main_page(
+        self, main_page_url: str
     ) -> list[Task[Optional[Article]]]:
         try:
             main_page_response = await self.client.get(
-                url, timeout=40, follow_redirects=True
+                main_page_url, timeout=40, follow_redirects=True
             )
-            main_page_content = main_page_response.text
+            html = main_page_response.text
 
-            article_tasks = await self.get_article_tasks_main_page_html(
-                main_page_content
-            )
-            return article_tasks
-        except Exception as e:
-            logging.exception(f"Failed to process main page {url}: {str(e)}")
-            return []
-
-    async def get_article_tasks_main_page_html(
-        self, html: str
-    ) -> list[Task[Optional[Article]]]:
-        try:
             soup = BeautifulSoup(html, "html.parser")
 
-            articles = soup.find_all(
-                "div", class_=self.news_tag
-            )  # now news has all news that are available on the main page
+            article_urls = [
+                str(a.get("href"))
+                for a in soup.find_all("a", href=re.compile(r"annahar\.com"))
+                if isinstance(a, Tag) and a.get("href") is not None
+            ]
+            article_urls = [url for url in article_urls if url is not None]
 
-            async def safe_get_article(article: Tag) -> Optional[Article]:
-                try:
-                    return await self.get_article(article)
-                except Exception as e:
-                    logging.exception(
-                        f"Failed to process article '{article}': {str(e)}"
-                    )
-                    return None
+            logging.info(f"found {len(article_urls)} urls on {main_page_url}")
 
             article_tasks: list[Task[Optional[Article]]] = (
                 create_tasks_with_max_concurrency(
                     max_concurrency=3,
-                    *[
-                        safe_get_article(article)
-                        for article in articles
-                        if isinstance(article, Tag)
-                    ],
+                    *[self.get_article(url) for url in article_urls],
                 )
             )
 
             return article_tasks
         except Exception as e:
-            logging.exception(f"Failed to process main page HTML: {str(e)}")
+            logging.exception(f"Failed to process main page {main_page_url}: {str(e)}")
             return []
 
-    async def get_article(self, tag: Tag) -> Article:
+    async def get_article(self, url: str) -> Article | None:
         try:
-            date_div = tag.find("div", class_="listingDate")
-            if date_div and isinstance(date_div, Tag) and date_div.contents:
-                date_content = date_div.contents[-1]
-                if isinstance(date_content, (NavigableString, str)):
-                    date = unify_dates(date_content.strip(), self.website_timezone)
-                else:
-                    date = datetime.now(UTC)
+            response = await self.client.get(url, timeout=30, follow_redirects=True)
+            soup = BeautifulSoup(response.text, "html.parser")
+
+            # Title
+            title_el = soup.select_one("#articleContent h1.title")
+            if title_el is None:
+                return None
+            title = title_el.get_text(strip=True)
+
+            # Date
+            # The date is in the div.date element, e.g. "04-07-2025 | 08:17"
+            date_el = none_throws(soup.select_one("#articleContent .date"))
+            region_link = date_el.find("a")
+            if region_link:
+                region_link.extract()  # strip out region
+            date_str = date_el.get_text(strip=True)
+            # Use parse_date_as_local to properly handle timezone conversion to UTC
+            date = parse_date_as_local(date_str, self.website_timezone)
+
+            # Main image URL
+            # Inside the first .imgContainer.primary img
+            img_el = none_throws(
+                soup.select_one("#articleContent .imgContainer.primary img")
+            )
+            image_url = str(img_el.get("src"))
+
+            # Content
+            # Grab all <p> under .bodyContentMainParent and join them
+            content_parent = soup.select_one("#articleContent .bodyContentMainParent")
+            if content_parent:
+                paragraphs = [
+                    p.get_text(separator=" ", strip=True)
+                    for p in content_parent.find_all("p")
+                    if p.get_text(strip=True)
+                ]
+                content = "\n\n".join(paragraphs)
             else:
-                date = datetime.now(UTC)
-        except Exception as e:
-            logging.warning(f"Failed to parse date, using current time: {str(e)}")
-            date = datetime.now(UTC)
+                content = None
 
-        try:
-            title_div = tag.find("div", class_="listingTitle")
-            if not title_div or not isinstance(title_div, Tag):
-                raise ValueError("Title div not found")
-
-            link = title_div.find("a", href=True)
-            if not link or not isinstance(link, Tag):
-                raise ValueError("Link not found or invalid")
-
-            scrape_link = "no link available"
-            href = link.get("href")
-            if href and isinstance(href, str):
-                if self.main_url not in href:
-                    scrape_link = str(self.main_url + href)
-                else:
-                    scrape_link = href
-
-            content, lang, image = await self.fetch_content(scrape_link)
+            language: Language = (
+                get_language(content) if content is not None else Language.UNKNOWN
+            )
 
             article = Article(
                 source_id=self.src_uuid,
-                title=title_div.text if title_div else "No title",
-                content=content,
-                url=scrape_link,
+                title=title,
+                content=content or "",
+                url=url,
                 publish_date=date,
-                language=lang,
-                image_url=image,
+                language=language,
+                image_url=image_url,
                 crawler=self.__class__.__name__,
             )
             return article
         except Exception as e:
-            logging.exception(f"Failed to process article: {str(e)}")
-            raise
-
-    async def fetch_content(self, link: str) -> tuple[str, Language, str]:
-        text = "no content available"
-        image = "no image available"
-        try:
-            html = await self.client.get(link, timeout=30, follow_redirects=True)
-            soup = BeautifulSoup(html.text, "html.parser")
-            content = soup.find("div", class_=self.article_class)
-            if content and isinstance(content, Tag):
-                text = str(content.text)
-
-                # Find the main article image
-                img_container = soup.find("div", class_="imgContainer primary")
-                if img_container and isinstance(img_container, Tag):
-                    img_tag = img_container.find("img")
-                    if img_tag and isinstance(img_tag, Tag):
-                        image_src = img_tag.get("src")
-                        if isinstance(image_src, str):
-                            image = image_src
-                        else:
-                            image = "no image available"
-            language: Language = get_language(text)
-            return text, language, image
-        except Exception as e:
-            logging.exception(f"Failed to fetch content from {link}: {str(e)}")
-            return text, Language.UNKNOWN, image
+            logging.exception(f"Failed to process article with url {url}: {str(e)}")
+            return None

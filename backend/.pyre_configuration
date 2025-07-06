@@ -65,6 +65,9 @@
     },
     {
       "site-package": "tiktoken"
+    },
+    {
+      "site-package": "pyre_extensions"
     }
   ],
   "exclude": [

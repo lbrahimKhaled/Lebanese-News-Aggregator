@@ -8,7 +8,6 @@ from lna_crawlers_new.utils import (
     get_language,
     normalize_links,
     parse_date_as_local,
-    unify_dates,
 )
 from lna_db.core.types import Language
 
@@ -118,43 +117,6 @@ class TestUtils(unittest.IsolatedAsyncioTestCase):
         time_diff = abs((result - now).total_seconds())
         self.assertLess(time_diff, 1)
 
-    def test_unify_dates_month_format(self) -> None:
-        """Test unify_dates with 'May 30' format."""
-        date_str = "May 30"
-
-        result = unify_dates(date_str, "Asia/Beirut")
-
-        # Should create date for May 30, 2025 with current time
-        self.assertEqual(result.year, 2025)
-        self.assertEqual(result.month, 5)
-        self.assertEqual(result.day, 30)
-        self.assertEqual(result.tzinfo, timezone.utc)
-
-    def test_unify_dates_dd_mm_yyyy_format(self) -> None:
-        """Test unify_dates with '30-05-2025 | 19:01' format."""
-        date_str = "30-05-2025 | 19:01"
-        result = unify_dates(date_str, "Asia/Beirut")
-
-        # Should parse correctly
-        self.assertEqual(result.year, 2025)
-        self.assertEqual(result.month, 5)
-        self.assertEqual(result.day, 30)
-        self.assertEqual(result.hour, 16)  # because utc
-        self.assertEqual(result.minute, 1)
-        self.assertEqual(result.tzinfo, timezone.utc)
-
-    def test_unify_dates_invalid_format(self) -> None:
-        """Test unify_dates with invalid format."""
-        date_str = "invalid-date"
-        result = unify_dates(date_str)
-
-        # Should return current time in UTC
-        self.assertEqual(result.tzinfo, timezone.utc)
-        # Should be close to current time (within 1 second)
-        now = datetime.now(timezone.utc)
-        time_diff = abs((result - now).total_seconds())
-        self.assertLess(time_diff, 1)
-
     def test_get_language_english(self) -> None:
         """Test language detection for English content."""
         content = "The quick brown fox jumps over the lazy dog"
@@ -214,35 +176,3 @@ class TestUtils(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result.year, 2025)
             self.assertEqual(result.month, 1)
             self.assertEqual(result.day, 15)
-
-    def test_unify_dates_edge_cases(self) -> None:
-        """Test unify_dates with edge cases."""
-        # Test with different month names
-        test_cases = [
-            "January 1",
-            "February 28",
-            "December 31",
-        ]
-
-        for date_str in test_cases:
-            result = unify_dates(date_str, "Asia/Beirut")
-            self.assertEqual(result.tzinfo, timezone.utc)
-            self.assertEqual(result.year, 2025)
-
-        # Test with different time formats
-        # Note: Asia/Beirut is UTC+3, so 00:00 Beirut time = 21:00 UTC (previous day)
-        # and 23:59 Beirut time = 20:59 UTC (same day)
-        time_formats = [
-            ("30-05-2025 | 00:00", 29, 21, 0),  # 00:00 Beirut = 21:00 UTC previous day
-            ("30-05-2025 | 23:59", 30, 20, 59),  # 23:59 Beirut = 20:59 UTC same day
-            ("30-05-2025 | 12:30", 30, 9, 30),  # 12:30 Beirut = 09:30 UTC same day
-        ]
-
-        for date_str, expected_day, expected_hour, expected_minute in time_formats:
-            result = unify_dates(date_str, "Asia/Beirut")
-            self.assertEqual(result.tzinfo, timezone.utc)
-            self.assertEqual(result.year, 2025)
-            self.assertEqual(result.month, 5)
-            self.assertEqual(result.day, expected_day)
-            self.assertEqual(result.hour, expected_hour)
-            self.assertEqual(result.minute, expected_minute)

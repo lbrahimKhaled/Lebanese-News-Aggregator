@@ -14,32 +14,13 @@ import {
     ExpandLess as ExpandLessIcon,
 } from '@mui/icons-material';
 import { fetchRawArticles, RawArticle } from '../services/newsService';
+import { formatDateWithTimezone } from '../utils/dateUtils';
 import defaultImage from '../assets/image.png';
 
 interface RawArticlesStackProps {
     language: 'en' | 'ar';
     searchQuery?: string;
 }
-
-const formatDate = (date: Date | string | undefined): string => {
-    if (!date) return '';
-    try {
-        const dateObj = typeof date === 'string' ? new Date(date) : date;
-        if (isNaN(dateObj.getTime())) return '';
-        const options: Intl.DateTimeFormatOptions = {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-            hour: 'numeric',
-            minute: 'numeric',
-            hour12: true,
-            timeZoneName: 'short'
-        };
-        return new Intl.DateTimeFormat('en-US', options).format(dateObj);
-    } catch {
-        return '';
-    }
-};
 
 const getMainWebsiteUrl = (url: string): string => {
     try {
@@ -236,7 +217,7 @@ export default function RawArticlesStack({ language, searchQuery }: RawArticlesS
                                                     fontSize: '0.875rem'
                                                 }}
                                             >
-                                                {formatDate(article.publish_date)}
+                                                {formatDateWithTimezone(article.publish_date)}
                                             </Typography>
 
                                             <Box

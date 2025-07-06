@@ -11,6 +11,18 @@ NC='\033[0m' # No Color
 
 echo -e "${BLUE}Starting deployment process...${NC}"
 
+# Bump version number
+echo -e "${BLUE}Bumping deployment version...${NC}"
+if [ -f "version.txt" ]; then
+    current_version=$(cat version.txt)
+    new_version=$((current_version + 1))
+    echo $new_version > version.txt
+    echo -e "${GREEN}Bumped version from $current_version to $new_version${NC}"
+else
+    echo "1" > version.txt
+    echo -e "${GREEN}Created version file with version 1${NC}"
+fi
+
 # Function to build and copy wheel files
 build_and_copy() {
     local package_dir=$1

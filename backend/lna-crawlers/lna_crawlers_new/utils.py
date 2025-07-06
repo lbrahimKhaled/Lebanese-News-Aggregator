@@ -56,8 +56,16 @@ def parse_date_as_local(
     """
 
     try:
-        # Parse the date string as naive datetime (no timezone info)
-        parsed_date = parser.parse(date_str, default=datetime.now(UTC))
+        # First, try to parse the specific format used by Alnahar: "dd-mm-yyyy | hh:mm"
+        if " | " in date_str and date_str.count("-") == 2:
+            try:
+                parsed_date = datetime.strptime(date_str, "%d-%m-%Y | %H:%M")
+            except ValueError:
+                # If the specific format fails, fall back to dateutil.parser
+                parsed_date = parser.parse(date_str, default=datetime.now(UTC))
+        else:
+            # Parse the date string as naive datetime (no timezone info)
+            parsed_date = parser.parse(date_str, default=datetime.now(UTC))
 
         # If the parsed date already has timezone info, return it as is
         if parsed_date.tzinfo is not None:
@@ -77,100 +85,6 @@ def parse_date_as_local(
 
     except Exception:
         # Fallback to current time in UTC
-        return datetime.now(UTC)
-
-
-def unify_dates(date_i: str, website_timezone: str = "Asia/Beirut") -> datetime:
-    """
-    The expected input is a string of one of the 2 following forms:
-    1) "30-05-2025 | 19:01"
-    2) "May 30" (N.B. this is a minority of the articles)
-
-    Now treats times as local timezone of the website instead of UTC.
-    """
-
-    month_dict = {
-        "January": 1,
-        "February": 2,
-        "March": 3,
-        "April": 4,
-        "May": 5,
-        "June": 6,
-        "July": 7,
-        "August": 8,
-        "September": 9,
-        "October": 10,
-        "November": 11,
-        "December": 12,
-    }
-
-    if date_i.split()[0] in month_dict:
-        # For "May 30" format, we don't have time info,
-        # so use current time in local timezone
-        from dateutil import tz
-
-        local_tz = tz.gettz(website_timezone)
-        if local_tz is None:
-            local_tz = UTC
-
-        current_local = datetime.now(local_tz)
-        date = datetime(
-            2025,
-            month_dict[date_i.split()[0]],
-            int(date_i.split()[1]),
-            current_local.hour,
-            0,
-            0,
-            tzinfo=local_tz,
-        ).astimezone(UTC)  # Convert to UTC for storage
-        return date
-
-    try:
-        # For "30-05-2025 | 19:01" format, parse as local time
-        parts = date_i.split("|")
-        if len(parts) != 2:
-            return datetime.now(UTC)
-
-        date_part = parts[0].strip()
-        time_part = parts[1].strip()
-
-        # Parse date part (dd-mm-yyyy)
-        date_components = date_part.split("-")
-        if len(date_components) != 3:
-            return datetime.now(UTC)
-
-        day = int(date_components[0])
-        month = int(date_components[1])
-        year = int(date_components[2])
-
-        # Parse time part (hh:mm)
-        time_components = time_part.split(":")
-        if len(time_components) != 2:
-            return datetime.now(UTC)
-
-        hour = int(time_components[0])
-        minute = int(time_components[1])
-
-        from dateutil import tz
-
-        local_tz = tz.gettz(website_timezone)
-        if local_tz is None:
-            local_tz = UTC
-
-        # Create datetime in local timezone
-        local_date = datetime(
-            year,
-            month,
-            day,
-            hour,
-            minute,
-            0,
-            tzinfo=local_tz,
-        )
-
-        # Convert to UTC for storage
-        return local_date.astimezone(UTC)
-    except Exception:
         return datetime.now(UTC)
 
 

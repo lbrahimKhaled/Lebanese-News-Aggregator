@@ -51,7 +51,9 @@ class TestSummarizer(unittest.IsolatedAsyncioTestCase):
         self.mock_client_instance.models.generate_content.assert_called_once()
         call_args = self.mock_client_instance.models.generate_content.call_args
         self.assertEqual(call_args[1]["model"], "gemini-2.0-flash")
-        self.assertIn("arabic", call_args[1]["config"].system_instruction)
+        # Check that the content contains the system instruction with arabic language
+        content = call_args[1]["contents"][0].parts[0].text
+        self.assertIn("arabic", content)
 
     async def test_generate_title(self) -> None:
         """Test the generate_title method."""
@@ -69,7 +71,9 @@ class TestSummarizer(unittest.IsolatedAsyncioTestCase):
         self.mock_client_instance.models.generate_content.assert_called_once()
         call_args = self.mock_client_instance.models.generate_content.call_args
         self.assertEqual(call_args[1]["model"], "gemini-2.0-flash")
-        self.assertIn("arabic", call_args[1]["config"].system_instruction)
+        # Check that the content contains the system instruction with arabic language
+        content = call_args[1]["contents"][0].parts[0].text
+        self.assertIn("arabic", content)
         self.assertEqual(call_args[1]["config"].max_output_tokens, 40)
 
     async def test_generate_summary_with_empty_inputs(self) -> None:

@@ -2,7 +2,6 @@ import importlib
 import importlib.metadata
 import logging
 import os
-import sys
 from datetime import datetime, timezone
 
 import azure.functions as func
@@ -25,16 +24,22 @@ bp = func.Blueprint()
     use_monitor=False,
 )
 async def crawler_function(myTimer: func.TimerRequest) -> None:
-    logging.info(f"Python path: {sys.path}")
-    logging.info(f"Python interpreter: {sys.executable}")
     execution_start_time = datetime.now(timezone.utc)
-    logging.info("Crawler Function executed at %s", execution_start_time)
-    version = importlib.metadata.version("lna_db")
-    logging.info(f"lna_db version: {version}")
-
+    try:
+        lna_db_version = importlib.metadata.version("lna_db")
+        lna_crawlers_version = importlib.metadata.version("lna_crawlers")
+        with open("version.txt") as f:
+            deployment_version = f.read().strip()
+        logging.info(
+            f"Crawler Function executed at {execution_start_time}, "
+            + f"Deployment version: {deployment_version}, "
+            + f"lna_db version: {lna_db_version}, "
+            + f"lna_crawlers version: {lna_crawlers_version}, "
+        )
+    except FileNotFoundError:
+        logging.warning("version.txt not found, deployment version unknown")
+        deployment_version = "unknown"
     load_dotenv()
-
-    logging.info("calling time based crawler")
     crawler = CrawlerRunner(
         database_username=str(os.environ.get("username_of_db")),
         database_password=str(os.environ.get("password_of_db")),

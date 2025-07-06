@@ -1,14 +1,17 @@
-import * as React from 'react';
-import Card from '@mui/material/Card';
-import CardMedia from '@mui/material/CardMedia';
-import Typography from '@mui/material/Typography';
-import Box from '@mui/material/Box';
-import Link from '@mui/material/Link';
-import Chip from '@mui/material/Chip';
-import { useTheme } from '@mui/material/styles';
-import useMediaQuery from '@mui/material/useMediaQuery';
-import defaultImage from '../assets/image.png';
+import React from 'react';
+import {
+  Card,
+  CardMedia,
+  Typography,
+  Box,
+  Chip,
+  useTheme,
+  useMediaQuery,
+} from '@mui/material';
 import { News } from './News';
+import { formatDateWithTimezone } from '../utils/dateUtils';
+import defaultImage from '../assets/image.png';
+import Link from '@mui/material/Link';
 
 interface NewsCardProps {
   newsItem: News;
@@ -18,38 +21,9 @@ interface NewsCardProps {
 const shortenUrl = (url: string): string => {
   try {
     const urlObj = new URL(url);
-    let domain = urlObj.hostname;
-    if (domain.startsWith('www.')) domain = domain.substring(4);
-    if (domain.length > 25) domain = domain.substring(0, 22) + '...';
-    let path = urlObj.pathname;
-    if (path.length > 1) {
-      path = path.length > 15 ? path.substring(0, 12) + '...' : path;
-    } else {
-      path = '';
-    }
-    return domain + path;
+    return urlObj.hostname;
   } catch {
-    return url.length > 30 ? url.substring(0, 27) + '...' : url;
-  }
-};
-
-const formatDate = (date: Date | string | undefined, language: 'ar' | 'en'): string => {
-  if (!date) return '';
-  try {
-    const dateObj = typeof date === 'string' ? new Date(date) : date;
-    if (isNaN(dateObj.getTime())) return '';
-    const options: Intl.DateTimeFormatOptions = {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      hour12: true,
-      timeZoneName: 'short'
-    };
-    return new Intl.DateTimeFormat(language === 'ar' ? 'ar-AE' : 'en-US', options).format(dateObj);
-  } catch {
-    return '';
+    return url;
   }
 };
 
@@ -82,7 +56,7 @@ export default function NewsCard({ newsItem, language }: NewsCardProps) {
   const visibleArticles = showAllArticles ? articles : articles.slice(0, 3);
   const hasMoreArticles = articles.length > 2;
 
-  const formattedDate = formatDate(newsItem.publish_date, language);
+  const formattedDate = formatDateWithTimezone(newsItem.publish_date, language);
   const sources = Array.isArray(newsItem.sources) ? newsItem.sources : [];
   const hasSources = sources.length > 0;
 

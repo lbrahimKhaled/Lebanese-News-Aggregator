@@ -7,6 +7,10 @@ from lna_db.models.news import Article, Claim
 
 from lna_crawlers_new.interface.abstract_crawler import AbstractCrawler
 
+logging.basicConfig(level=logging.INFO)
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+
 
 class CrawlerRunner:
     """

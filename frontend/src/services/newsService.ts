@@ -149,7 +149,7 @@ export interface RawArticle {
   uuid: string;
   source_id: string;
   url: string;
-  publish_date: string;
+  publish_date: string; // ISO 8601 string with timezone info (e.g., "2024-03-15T12:30:00+00:00")
   title: string;
   content: string;
   language: string;
