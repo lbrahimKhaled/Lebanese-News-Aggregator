@@ -1,7 +1,7 @@
 import defaultImage from '../assets/image.png';
 import { News } from '../components/News';
 import { Article, Story } from '../schema/news';
-import { Mode, FetchNewsParams } from '../types/types';
+import { Mode, FetchNewsParams, APISource } from '../types/types';
 
 const DOMAIN = import.meta.env.VITE_API_URL;
 
@@ -108,7 +108,7 @@ export interface AggregatedClaim {
   articles: EnrichedArticle[];
 }
 
-export interface AggregatedClaimFilterRequest {
+export interface FilterParams {
   cutoff_date?: string;
   offset?: number;
   page_size?: number;
@@ -120,7 +120,7 @@ export interface AggregatedClaimFilterRequest {
 }
 
 export async function fetchAggregatedClaims(
-  params: AggregatedClaimFilterRequest
+  params: FilterParams
 ): Promise<AggregatedClaim[]> {
   const token = localStorage.getItem('authToken');
   const headers: Record<string, string> = {
@@ -166,23 +166,45 @@ export interface RawArticleListResponse {
 export async function fetchRawArticles(
   offset: number = 0,
   pageSize: number = 10,
-  searchQuery?: string
+  searchQuery?: string,
+  sourcesFilter?: {
+    filtering_type: 'contains_any' | 'contains_all' | 'contains_none';
+    strings: string[];
+  }
 ): Promise<RawArticle[]> {
   const url = `${DOMAIN}/api/news/articles`;
-  const params = new URLSearchParams({
-    skip: offset.toString(),
-    limit: pageSize.toString(),
-  });
+  const payload: Record<string, any> = {
+    offset,
+    page_size: pageSize,
+  };
 
   if (searchQuery) {
-    params.append('search', searchQuery);
+    payload.search_query = searchQuery;
   }
 
-  const response = await fetch(`${url}?${params.toString()}`);
+  if (sourcesFilter && sourcesFilter.strings.length > 0) {
+    payload.sources_filter = sourcesFilter;
+  }
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
   if (!response.ok) {
     throw new Error('Failed to fetch raw articles');
   }
 
   const data: RawArticleListResponse = await response.json();
   return data.articles;
+}
+
+export async function fetchSources(): Promise<APISource[]> {
+  const response = await fetch(`${DOMAIN}/api/news/sources`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch sources');
+  }
+  const data = await response.json();
+  return data.sources;
 }

@@ -420,7 +420,7 @@ class AggregatedClaimListResponse(BaseModel):
     )
 
 
-class AggregatedClaimFilterRequest(BaseModel):
+class FilterParams(BaseModel):
     """Request model for filtering aggregated claims."""
 
     cutoff_date: DateTimeWithTZ = Field(

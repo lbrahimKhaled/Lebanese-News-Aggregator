@@ -1,12 +1,9 @@
 import * as React from 'react';
-import { styled } from '@mui/material/styles';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-import InputBase from '@mui/material/InputBase';
-import SearchIcon from '@mui/icons-material/Search';
 import LanguageIcon from '@mui/icons-material/Language';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -20,52 +17,15 @@ import { useGoogleLogin } from '@react-oauth/google';
 import { useNavigate } from 'react-router-dom';
 import { fetchPreferences } from '../services/preferencesService';
 
-const Search = styled("div")(({ theme }) => ({
-  position: "relative",
-  borderRadius: theme.shape.borderRadius,
-  // backgroundColor: alpha(theme.palette.common.black, 0.05),
-  backgroundColor: "#f0f4ff",
-  "&:hover": {
-    // backgroundColor: alpha(theme.palette.common.black, 0.08),
-    backgroundColor: "#dbe8ff",
-  },
-  width: "100%",
-  [theme.breakpoints.up("sm")]: {
-    width: "auto",
-  },
-}));
-
-const SearchIconWrapper = styled("div")(({ theme }) => ({
-  padding: theme.spacing(0, 2),
-  height: "100%",
-  position: "absolute",
-  pointerEvents: "none",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-}));
-
-const StyledInputBase = styled(InputBase)(({ theme }) => ({
-  color: "#0a192f",
-  width: "100%",
-  "& .MuiInputBase-input": {
-    padding: theme.spacing(1, 1, 1, 0),
-    transition: theme.transitions.create("width"),
-  },
-}));
-
-interface SearchAppBarProps {
+interface AppBarProps {
   language: "en" | "ar";
   setLanguage: React.Dispatch<React.SetStateAction<"en" | "ar">>;
-  setSearchQuery: React.Dispatch<React.SetStateAction<string>>; // New UI BAHAA
 }
 
-export default function SearchAppBar({
+export default function AppBarComponent({
   language,
   setLanguage,
-  setSearchQuery,
-}: SearchAppBarProps) {
-  // New UI BAHAA
+}: AppBarProps) {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [errorMessage, setErrorMessage] = React.useState("");
   const [openError, setOpenError] = React.useState(false);
@@ -84,6 +44,7 @@ export default function SearchAppBar({
 
     loadPreferences();
   }, [setLanguage]);
+
   const handleCloseError = () => setOpenError(false);
 
   const login = useGoogleLogin({
@@ -153,6 +114,7 @@ export default function SearchAppBar({
         }}
       >
         <Toolbar sx={{ justifyContent: 'space-between' }}>
+          {/* Left side - Language and Auth */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <IconButton
               edge="start"
@@ -207,16 +169,15 @@ export default function SearchAppBar({
             </Menu>
           </Box>
 
+          {/* Center - App Title */}
           <Typography
             variant="h6"
             component="div"
             onClick={handleRefresh}
             sx={{
-              position: "absolute",
-              left: "50%",
-              transform: "translateX(-50%)",
               color: "black",
               cursor: "pointer",
+              fontWeight: 600,
               "&:hover": {
                 textDecoration: "underline",
               },
@@ -225,33 +186,8 @@ export default function SearchAppBar({
             {isRTL ? "الأخبار" : "NEWS"}
           </Typography>
 
-          <Search
-            sx={{
-              width: isRTL ? 100 : 100,
-              marginLeft: isRTL ? 1 : 0,
-              marginRight: isRTL ? 0 : 1,
-            }}
-          >
-            <SearchIconWrapper
-              sx={{
-                [isRTL ? "right" : "left"]: 0,
-              }}
-            >
-              <SearchIcon sx={{ color: "text.secondary" }} />
-            </SearchIconWrapper>
-            <StyledInputBase
-              placeholder={isRTL ? "بحث..." : "Search..."}
-              inputProps={{ "aria-label": "search" }}
-              onChange={(e) => setSearchQuery(e.target.value)} // New UI BAHAA
-              sx={{
-                "& .MuiInputBase-input": {
-                  [isRTL
-                    ? "paddingRight"
-                    : "paddingLeft"]: `calc(1em + ${48}px)`,
-                },
-              }}
-            />
-          </Search>
+          {/* Right side - Empty for balance */}
+          <Box sx={{ width: 120 }} />
         </Toolbar>
       </AppBar>
 

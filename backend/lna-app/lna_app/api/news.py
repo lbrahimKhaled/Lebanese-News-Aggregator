@@ -1,19 +1,17 @@
 # news.py
 
 
-from typing import Optional
-
 from fastapi import APIRouter, FastAPI
 from lna_db.models.news import AggregatedStory as DbAggregatedStory
 
 from lna_app.latency_utils import timeit
 from lna_app.schema.schema import (
-    AggregatedClaimFilterRequest,
     AggregatedClaimListResponse,
     AggregatedStoryCreate,
     ArticleCreate,
     ArticleListResponse,
     EnrichedStoryListResponse,
+    FilterParams,
     SourceCreate,
     SourceListResponse,
     StoryFilterRequest,
@@ -81,12 +79,16 @@ async def get_sources() -> SourceListResponse:
     return SourceListResponse(sources=sources)
 
 
-@router.get("/articles", response_model=ArticleListResponse)
-async def get_articles(
-    skip: int = 0, limit: int = 10, search: Optional[str] = None
-) -> ArticleListResponse:
-    """Fetch and return articles with optional pagination and search."""
-    articles = await get_articles_paginated(skip=skip, limit=limit, search_query=search)
+@router.post("/articles", response_model=ArticleListResponse)
+async def get_articles(filter_req: FilterParams) -> ArticleListResponse:
+    """Fetch and return articles with optional pagination,
+    search, and source filtering."""
+    articles = await get_articles_paginated(
+        skip=filter_req.offset or 0,
+        limit=filter_req.page_size or 10,
+        search_query=filter_req.search_query,
+        sources_filter=filter_req.sources_filter,
+    )
     return ArticleListResponse(articles=articles)
 
 
@@ -137,7 +139,7 @@ async def get_available_labels() -> list[str]:
 
 @router.post("/aggregated_claims", response_model=AggregatedClaimListResponse)
 async def get_aggregated_claims_endpoint(
-    filter_req: AggregatedClaimFilterRequest,
+    filter_req: FilterParams,
 ) -> AggregatedClaimListResponse:
     """
     Fetch aggregated claims with optional source name filtering.

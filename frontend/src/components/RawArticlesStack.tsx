@@ -15,11 +15,12 @@ import {
 } from '@mui/icons-material';
 import { fetchRawArticles, RawArticle } from '../services/newsService';
 import { formatDateWithTimezone } from '../utils/dateUtils';
+import { Mode } from '../types/types';
+import RawArticlesFilters from './RawArticlesFilters';
 import defaultImage from '../assets/image.png';
 
 interface RawArticlesStackProps {
     language: 'en' | 'ar';
-    searchQuery?: string;
 }
 
 const getMainWebsiteUrl = (url: string): string => {
@@ -42,21 +43,47 @@ const ensureHttps = (url: string): string => {
     return url;
 };
 
-export default function RawArticlesStack({ language, searchQuery }: RawArticlesStackProps) {
+export default function RawArticlesStack({ language }: RawArticlesStackProps) {
     const [articles, setArticles] = useState<RawArticle[]>([]);
     const [offset, setOffset] = useState(0);
     const [loading, setLoading] = useState(false);
     const [hasMore, setHasMore] = useState(true);
     const [expandedArticles, setExpandedArticles] = useState<Set<string>>(new Set());
+
+    // Filter state
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedSources, setSelectedSources] = useState<string[]>([]);
+    const [sourceMode, setSourceMode] = useState<Mode>('contains_any');
+
+    // Applied filters (what's actually being used for API calls)
+    const [appliedSearchQuery, setAppliedSearchQuery] = useState('');
+    const [appliedSources, setAppliedSources] = useState<string[]>([]);
+    const [appliedSourceMode, setAppliedSourceMode] = useState<Mode>('contains_any');
+
     const pageSize = 10;
     const observerRef = useRef<HTMLDivElement | null>(null);
     const didInitialFetch = useRef(false);
-    const previousSearchQuery = useRef<string | undefined>(searchQuery);
+    const previousAppliedFilters = useRef<{ search: string; sources: string[]; mode: Mode }>({
+        search: appliedSearchQuery,
+        sources: appliedSources,
+        mode: appliedSourceMode,
+    });
 
-    const loadArticles = async (offsetOverride?: number, query?: string) => {
+    const loadArticles = async (offsetOverride?: number) => {
         setLoading(true);
         const currentOffset = offsetOverride ?? offset;
-        const fetched = await fetchRawArticles(currentOffset, pageSize, query || '');
+
+        const sourcesFilter = appliedSources.length > 0 ? {
+            filtering_type: appliedSourceMode,
+            strings: appliedSources,
+        } : undefined;
+
+        const fetched = await fetchRawArticles(
+            currentOffset,
+            pageSize,
+            appliedSearchQuery || undefined,
+            sourcesFilter
+        );
 
         if (offsetOverride === 0) {
             setArticles(fetched);
@@ -69,30 +96,62 @@ export default function RawArticlesStack({ language, searchQuery }: RawArticlesS
         setLoading(false);
     };
 
+    const handleApplyFilters = () => {
+        setAppliedSearchQuery(searchQuery);
+        setAppliedSources(selectedSources);
+        setAppliedSourceMode(sourceMode);
+    };
+
+    const handleClearFilters = () => {
+        setSearchQuery('');
+        setSelectedSources([]);
+        setSourceMode('contains_any');
+        setAppliedSearchQuery('');
+        setAppliedSources([]);
+        setAppliedSourceMode('contains_any');
+    };
+
     // Initial load on mount
     useEffect(() => {
         if (!didInitialFetch.current) {
-            loadArticles(0, searchQuery);
+            loadArticles(0);
             didInitialFetch.current = true;
-            previousSearchQuery.current = searchQuery;
+            previousAppliedFilters.current = {
+                search: appliedSearchQuery,
+                sources: appliedSources,
+                mode: appliedSourceMode,
+            };
         }
     }, []);
 
-    // Re-load whenever the searchQuery changes (but not on initial mount)
+    // Re-load whenever the applied filters change
     useEffect(() => {
-        if (didInitialFetch.current && previousSearchQuery.current !== searchQuery) {
-            setOffset(0);
-            loadArticles(0, searchQuery);
-            previousSearchQuery.current = searchQuery;
+        if (didInitialFetch.current) {
+            const currentFilters = {
+                search: appliedSearchQuery,
+                sources: appliedSources,
+                mode: appliedSourceMode,
+            };
+
+            const filtersChanged =
+                previousAppliedFilters.current.search !== currentFilters.search ||
+                JSON.stringify(previousAppliedFilters.current.sources) !== JSON.stringify(currentFilters.sources) ||
+                previousAppliedFilters.current.mode !== currentFilters.mode;
+
+            if (filtersChanged) {
+                setOffset(0);
+                loadArticles(0);
+                previousAppliedFilters.current = currentFilters;
+            }
         }
-    }, [searchQuery]);
+    }, [appliedSearchQuery, appliedSources, appliedSourceMode]);
 
     // Infinite scroll
     useEffect(() => {
         const obs = new IntersectionObserver(
             ([entry]) => {
                 if (entry.isIntersecting && hasMore && !loading) {
-                    loadArticles(undefined, searchQuery);
+                    loadArticles();
                 }
             },
             { threshold: 1.0 }
@@ -101,7 +160,7 @@ export default function RawArticlesStack({ language, searchQuery }: RawArticlesS
         return () => {
             if (observerRef.current) obs.unobserve(observerRef.current);
         };
-    }, [hasMore, loading, searchQuery]);
+    }, [hasMore, loading]);
 
     const toggleArticleExpansion = (articleId: string) => {
         setExpandedArticles(prev => {
@@ -140,9 +199,61 @@ export default function RawArticlesStack({ language, searchQuery }: RawArticlesS
                 p: { xs: 1, sm: 2, md: 3 },
                 direction: language === 'ar' ? 'rtl' : 'ltr',
                 mx: 'auto',
+                gap: 3,
             }}
         >
+            {/* Filters */}
+            <Box sx={{ width: '100%', maxWidth: 1200 }}>
+                <RawArticlesFilters
+                    language={language}
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    selectedSources={selectedSources}
+                    setSelectedSources={setSelectedSources}
+                    sourceMode={sourceMode}
+                    setSourceMode={setSourceMode}
+                    onApplyFilters={handleApplyFilters}
+                    onClearFilters={handleClearFilters}
+                />
+            </Box>
+
+            {/* Articles */}
             <Box sx={{ width: '100%', maxWidth: 1200, position: 'relative' }}>
+                {articles.length === 0 && !loading && (
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            py: 8,
+                            textAlign: 'center',
+                        }}
+                    >
+                        <Typography
+                            variant="h6"
+                            sx={{
+                                color: 'text.secondary',
+                                mb: 1,
+                            }}
+                        >
+                            {language === 'ar' ? 'لا توجد مقالات' : 'No articles found'}
+                        </Typography>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                color: 'text.disabled',
+                                maxWidth: 400,
+                            }}
+                        >
+                            {language === 'ar'
+                                ? 'جرب تغيير الفلاتر أو البحث عن شيء آخر'
+                                : 'Try adjusting your filters or search for something else'
+                            }
+                        </Typography>
+                    </Box>
+                )}
+
                 {articles.map((article, idx) => (
                     <Box
                         key={idx}
@@ -154,12 +265,12 @@ export default function RawArticlesStack({ language, searchQuery }: RawArticlesS
                         <Card
                             sx={{
                                 width: '100%',
-                                transition: 'transform 0.2s',
+                                transition: 'box-shadow 0.2s ease',
                                 '&:hover': {
-                                    transform: 'translateY(-2px)',
+                                    boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
                                 },
                                 borderRadius: 2,
-                                boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
+                                boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                             }}
                         >
                             <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
@@ -235,12 +346,13 @@ export default function RawArticlesStack({ language, searchQuery }: RawArticlesS
                                                 size="small"
                                                 onClick={() => window.open(getMainWebsiteUrl(article.url), '_blank', 'noopener,noreferrer')}
                                                 sx={{
-                                                    backgroundColor: 'rgba(0, 0, 0, 0.04)',
+                                                    backgroundColor: 'primary.light',
+                                                    color: 'white',
                                                     cursor: 'pointer',
                                                     fontSize: '0.75rem',
                                                     height: '24px',
                                                     '&:hover': {
-                                                        backgroundColor: 'rgba(0, 0, 0, 0.08)',
+                                                        backgroundColor: 'primary.main',
                                                     }
                                                 }}
                                             />
@@ -293,7 +405,7 @@ export default function RawArticlesStack({ language, searchQuery }: RawArticlesS
                                             flexShrink: 0,
                                             borderRadius: 2,
                                             overflow: 'hidden',
-                                            boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                                            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                                         }}
                                     >
                                         <Box
@@ -304,9 +416,9 @@ export default function RawArticlesStack({ language, searchQuery }: RawArticlesS
                                                 width: '100%',
                                                 height: '100%',
                                                 objectFit: 'cover',
-                                                transition: 'transform 0.3s',
+                                                transition: 'transform 0.2s ease',
                                                 '&:hover': {
-                                                    transform: 'scale(1.05)',
+                                                    transform: 'scale(1.02)',
                                                 }
                                             }}
                                             onError={(e) => {
@@ -330,11 +442,19 @@ export default function RawArticlesStack({ language, searchQuery }: RawArticlesS
                 </Box>
             )}
 
-            {!hasMore && !loading && (
-                <Box sx={{ textAlign: 'center', mt: 2 }}>
-                    {language === 'ar'
-                        ? 'لا توجد المزيد من المقالات'
-                        : 'No more articles available.'}
+            {!hasMore && !loading && articles.length > 0 && (
+                <Box sx={{ textAlign: 'center', mt: 2, py: 3 }}>
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            color: 'text.secondary',
+                            fontStyle: 'italic',
+                        }}
+                    >
+                        {language === 'ar'
+                            ? 'لا توجد المزيد من المقالات'
+                            : 'No more articles available.'}
+                    </Typography>
                 </Box>
             )}
         </Box>

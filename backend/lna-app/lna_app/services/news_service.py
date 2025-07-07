@@ -61,12 +61,31 @@ async def get_sources_paginated(skip: int = 0, limit: int = 10) -> list[Source]:
 
 
 async def get_articles_paginated(
-    skip: int = 0, limit: int = 10, search_query: Optional[str] = None
+    skip: int = 0,
+    limit: int = 10,
+    search_query: Optional[str] = None,
+    sources_filter: Optional[StringFilter] = None,
 ) -> list[Article]:
     query: dict[str, Any] = {}
 
     # Exclude articles with crawler = "LNACrawlerTimer"
     query["crawler"] = {"$ne": "LNACrawlerTimer"}
+
+    # Add source filter if provided
+    if sources_filter and sources_filter.strings:
+        try:
+            source_uuids = [UUID(s) for s in sources_filter.strings]
+            match sources_filter.filtering_type:
+                case FilteringType.CONTAINS_ANY:
+                    query["source_id"] = {"$in": source_uuids}
+                case FilteringType.CONTAINS_ALL:
+                    # For articles, CONTAINS_ALL doesn't make sense since each article
+                    # has only one source So we treat it the same as CONTAINS_ANY
+                    query["source_id"] = {"$in": source_uuids}
+                case FilteringType.CONTAINS_NONE:
+                    query["source_id"] = {"$nin": source_uuids}
+        except ValueError as e:
+            raise ValueError(f"Invalid UUID in sources_filter: {e}")
 
     if search_query:
         keywords = search_query.lower().split()
